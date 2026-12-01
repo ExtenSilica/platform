@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/compatibility",
         "/login",
         "/register",
+        "/our-extensions",
       ],
     },
     sitemap: `${site}/sitemap.xml`,

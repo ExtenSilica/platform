@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import styles from "../_extensilica-pages/showcase.module.css";
+
+/**
+ * Flip to false (and restore nav/sitemap links) when the page should go public again.
+ */
+const OUR_EXTENSIONS_PUBLIC = false;
 
 export const metadata: Metadata = {
   title: "Our Extensions",
@@ -9,9 +15,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/our-extensions",
   },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
 };
 
 export default function OurExtensionsPage() {
+  if (!OUR_EXTENSIONS_PUBLIC) {
+    notFound();
+  }
+
   return (
     <main className={styles.page}>
       <section className={styles.hero}>

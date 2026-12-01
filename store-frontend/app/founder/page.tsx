@@ -115,8 +115,8 @@ export default function FounderPage() {
               Custom RISC-V CRC-16/MODBUS and CRC-32 instructions, evaluated with software models,
               RTL simulation, NEORV32 CFU integration, and ECP5 synthesis.
             </p>
-            <Link className={styles.link} href="/our-extensions">
-              View authored extensions
+            <Link className={styles.link} href="/about">
+              About the registry
             </Link>
           </article>
           <article className={styles.workCard}>
@@ -183,8 +183,8 @@ export default function FounderPage() {
           </p>
         </div>
         <div className={styles.ctaActions}>
-          <Link className={styles.button} href="/our-extensions">
-            Our extensions
+          <Link className={styles.button} href="/search">
+            Explore registry
           </Link>
           <a
             className={`${styles.button} ${styles.buttonSecondary}`}
