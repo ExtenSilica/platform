@@ -130,7 +130,7 @@ export function HeroTerminal() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef);
   const reduceMotion = usePrefersReducedMotion();
-  const [lines, setLines] = useState<TerminalLine[]>([]);
+  const [lines, setLines] = useState<TerminalLine[]>(FINAL_LINES);
   const [typing, setTyping] = useState<TypingState | null>(null);
   const [cursorOn, setCursorOn] = useState(true);
 

@@ -8,6 +8,8 @@ import {
   InfoStrong,
 } from "@/components/info-page";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Contributing",
   description:

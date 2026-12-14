@@ -12,7 +12,13 @@ import { CardMeasurement } from "@/components/card-measurement";
 import { StandardStatusBadge } from "@/components/standard-status-badge";
 import { PortStatusBadge } from "@/components/port-status-badge";
 
-export function PackageCard({ pkg }: { pkg: RegistryPackage }) {
+export function PackageCard({
+  pkg,
+  measurement = "Measured on RTL",
+}: {
+  pkg: RegistryPackage;
+  measurement?: string;
+}) {
   const summary = pkg.shortDescription || pkg.description || "No description.";
   const version = pkg.latestVersion || pkg.version || null;
   const keywords = pkg.keywords?.slice(0, 3) ?? [];
@@ -81,7 +87,7 @@ export function PackageCard({ pkg }: { pkg: RegistryPackage }) {
         </CardContent>
 
         <CardFooter className="flex items-center justify-between border-t border-border/60 pt-3">
-          <CardMeasurement slug={pkg.slug} />
+          <CardMeasurement label={measurement} />
           <span className="text-xs font-medium text-riscv-accent opacity-0 transition-opacity group-hover:opacity-100">
             View →
           </span>

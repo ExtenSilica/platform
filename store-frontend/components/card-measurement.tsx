@@ -1,14 +1,7 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
-const EXPERIMENT_API =
-  process.env.NEXT_PUBLIC_EXPERIMENT_API ?? "https://api.extensilica.com";
-
 type Reading = { name: string; time_us: { ref: number; acc: number } };
 type Synth = { area: { LUT4: number } };
 
-function formatMeasurement(body: {
+export function formatMeasurement(body: {
   publications?: Array<{
     readings?: Reading[];
     synthesis?: Record<string, Synth>;
@@ -26,23 +19,6 @@ function formatMeasurement(body: {
   return `${gain.toFixed(2)}× time · ${sign}${luts} LUT4`;
 }
 
-export function CardMeasurement({ slug }: { slug: string }) {
-  const [label, setLabel] = useState<string | null>(null);
-
-  useEffect(() => {
-    let stop = false;
-    fetch(`${EXPERIMENT_API}/publications/${slug}`)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body) => {
-        if (stop || !body) return;
-        setLabel(formatMeasurement(body));
-      })
-      .catch(() => {});
-    return () => {
-      stop = true;
-    };
-  }, [slug]);
-
-  if (!label) return <span className="text-xs text-muted-foreground">Measured on RTL</span>;
+export function CardMeasurement({ label }: { label: string }) {
   return <span className="text-xs tabular-nums text-muted-foreground">{label}</span>;
 }

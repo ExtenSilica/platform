@@ -41,7 +41,7 @@ export default function TryPage({
         builds in an hour. An experiment has 600 seconds. The owner is the
         signed-in site account. That account is the one that can open a private
         result. On a public experiment the source stays, and any signed-in
-        account can run it again.
+        account can run it again. The owner cannot delete a public experiment.
       </p>
       <ul className="mt-4 space-y-1 text-sm text-muted-foreground">
         {TRY_EXTENSIONS.map((name) => (

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { CONTACT_EMAIL, LEGAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-contact";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "FAQ",
   description:
@@ -88,7 +90,8 @@ const GROUPS: FaqGroup[] = [
             the experiment is private, is the only account that can open the
             result. On a public experiment the source stays, so any signed-in
             account can run it again. The new run is still owned by the account
-            that first registered the source.
+            that first registered the source. The owner cannot delete a public
+            experiment.
           </>
         ),
       },

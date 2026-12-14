@@ -60,16 +60,21 @@ function CardSkeleton() {
   return <div className="h-44 animate-pulse rounded-lg border border-border/60 bg-muted/40 shadow-sm" />;
 }
 
-export function HomeIndex() {
+export function HomeIndex({
+  initialPackages,
+  measurements,
+}: {
+  initialPackages: RegistryPackage[];
+  measurements: Record<string, string>;
+}) {
   const heroRef = useRef<HTMLElement>(null);
   const [heroParallaxPx, setHeroParallaxPx] = useState(0);
-  const [packages, setPackages] = useState<RegistryPackage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [packages, setPackages] = useState<RegistryPackage[]>(initialPackages);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setError(null);
-    setLoading(true);
     try {
       const catalog = await fetchPackages({ limit: 80, sort: "created", order: "desc" });
       setPackages(pickDiverseHomePackages(catalog, 6));
@@ -275,7 +280,13 @@ export function HomeIndex() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
+              {packages.map((pkg) => (
+                <PackageCard
+                  key={pkg.id}
+                  pkg={pkg}
+                  measurement={measurements[pkg.slug] ?? "Measured on RTL"}
+                />
+              ))}
             </div>
           )}
         </div>
