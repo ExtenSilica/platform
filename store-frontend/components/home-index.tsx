@@ -18,6 +18,7 @@ import { fetchPackages } from "@/lib/api";
 import { type RegistryPackage } from "@/lib/types";
 import { pickDiverseHomePackages } from "@/lib/home-packages";
 import { PackageCard } from "@/components/package-card";
+import { compareOffers, type ExtensionOffer } from "@/lib/extension-offer";
 import { HeroTerminal } from "@/components/hero-terminal";
 import { HowItWorks } from "@/components/how-it-works";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -62,10 +63,10 @@ function CardSkeleton() {
 
 export function HomeIndex({
   initialPackages,
-  measurements,
+  offers,
 }: {
   initialPackages: RegistryPackage[];
-  measurements: Record<string, string>;
+  offers: Record<string, ExtensionOffer>;
 }) {
   const heroRef = useRef<HTMLElement>(null);
   const [heroParallaxPx, setHeroParallaxPx] = useState(0);
@@ -244,9 +245,9 @@ export function HomeIndex({
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-brand-foreground">Measured</p>
-              <h2 className="mt-1 text-2xl font-bold">Latest extensions</h2>
+              <h2 className="mt-1 text-2xl font-bold">Extensions</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Custom extensions measured on real RTL.
+                Highest gain first.
               </p>
             </div>
             <Link href="/search" className="inline-flex items-center gap-1 text-sm font-medium text-riscv hover:text-riscv-accent">
@@ -279,12 +280,14 @@ export function HomeIndex({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {packages.map((pkg) => (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {[...packages]
+                .sort((a, b) => compareOffers("gain", offers[a.slug], offers[b.slug]))
+                .map((pkg) => (
                 <PackageCard
                   key={pkg.id}
                   pkg={pkg}
-                  measurement={measurements[pkg.slug] ?? "Measured on RTL"}
+                  offer={offers[pkg.slug]}
                 />
               ))}
             </div>

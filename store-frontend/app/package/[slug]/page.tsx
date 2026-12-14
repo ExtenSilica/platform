@@ -22,6 +22,8 @@ import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { ClaimOwnershipCard } from "@/components/claim-ownership-card";
 import { CheckedOnServer, loadPublications, measuredIsa } from "@/components/checked-on-server";
+import { ExtensionStory, OfferBody } from "@/components/extension-offer";
+import { offerFromPublication } from "@/lib/extension-offer";
 import { StandardStatusBadge } from "@/components/standard-status-badge";
 import { PortStatusBadge } from "@/components/port-status-badge";
 import { PORT_STATUS_INFO, isRealConflict } from "@/lib/types";
@@ -211,6 +213,7 @@ export default async function PackagePage({
     loadPublications(params.slug),
   ]);
   const measured = measuredIsa(publications);
+  const offer = publications[0] ? offerFromPublication(publications[0]) : null;
 
   const conflictsResponse = await fetchPackageConflicts(pkg.id).catch(() => null);
   const conflicts = conflictsResponse?.conflicts ?? [];
@@ -285,9 +288,16 @@ export default async function PackagePage({
     ? citeWithDois(citation.cff, citation.bibtex, dois)
     : null;
 
-  const NAV: { id: string; label: string }[] = [
-    { id: "metadata", label: "Package metadata" },
-  ];
+  const NAV: { id: string; label: string }[] = [];
+  if (offer?.usage) NAV.push({ id: "use", label: "Use" });
+  if (offer) {
+    NAV.push(
+      { id: "charts", label: "Charts" },
+      { id: "history", label: "History" },
+      { id: "checked", label: "Measurement details" },
+    );
+  }
+  NAV.push({ id: "metadata", label: "Package metadata" });
   if (evidenceRows.length > 0) {
     NAV.push({ id: "evidence", label: "Evidence" });
   }
@@ -332,39 +342,33 @@ export default async function PackagePage({
             Browse Extensions
           </Link>
 
-          {/* Name + badges */}
-          <div className="mb-2 flex flex-wrap items-baseline gap-3">
-            <h1 className="text-3xl font-extrabold tracking-tight">{pkg.name}</h1>
-            {pkg.latestVersion && (
-              <Badge variant="muted" className="font-mono text-sm">
-                {pkg.latestVersion}
-              </Badge>
-            )}
-            {pkg.isDeprecated && <Badge variant="destructive">deprecated</Badge>}
-            {latest?.isYanked && (
-              <Badge variant="destructive">latest yanked</Badge>
-            )}
-            <Badge variant="secondary" className="text-xs">.xsil package</Badge>
-          </div>
-
-          {/* Author line */}
-          {pkg.author && (
-            <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <User className="h-3.5 w-3.5 shrink-0" />
-              by{" "}
-              <Link
-                href={maintainerHref}
-                className="font-medium text-foreground hover:underline"
-              >
-                {maintainerName}
-              </Link>
-            </p>
+          {offer ? (
+            <OfferBody
+              offer={offer}
+              name={pkg.name}
+              authorHref={maintainerHref}
+              size="page"
+            />
+          ) : (
+            <>
+              <div className="mb-2 flex flex-wrap items-baseline gap-3">
+                <h1 className="text-3xl font-extrabold tracking-tight">{pkg.name}</h1>
+                {pkg.isDeprecated && <Badge variant="destructive">deprecated</Badge>}
+              </div>
+              {pkg.author && (
+                <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  by{" "}
+                  <Link href={maintainerHref} className="font-medium text-foreground hover:underline">
+                    {maintainerName}
+                  </Link>
+                </p>
+              )}
+              <p className="mb-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                {pkg.description || pkg.shortDescription || "No description provided."}
+              </p>
+            </>
           )}
-
-          {/* Description */}
-          <p className="mb-3 max-w-2xl text-base text-muted-foreground leading-relaxed">
-            {pkg.description || pkg.shortDescription || "No description provided."}
-          </p>
 
           <div className="mb-3 flex flex-wrap gap-2">
             {realConflictGroups.length === 0 ? (
@@ -438,10 +442,6 @@ export default async function PackagePage({
             </details>
           )}
 
-          <p className="mb-4 text-sm text-muted-foreground">
-            A custom extension. The server checks the RTL and measures cycles, time and area.
-          </p>
-
           {/* Keywords */}
           {keywords.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -477,6 +477,8 @@ export default async function PackagePage({
         </nav>
       </div>
 
+      {offer && <ExtensionStory offer={offer} />}
+
       {/* ── Body ─────────────────────────────────────────────────────────── */}
       <div className="container max-w-6xl px-4 py-10">
         <div className="flex flex-col gap-10 lg:flex-row-reverse lg:gap-12">
@@ -490,7 +492,7 @@ export default async function PackagePage({
                 href={`/try?extension=${encodeURIComponent(pkg.slug)}`}
                 className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                Try this extension
+                Test on my code
               </Link>
               {pkg.repositoryUrl && (
                 <a

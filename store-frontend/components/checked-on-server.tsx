@@ -59,7 +59,7 @@ export async function CheckedOnServer({ slug }: { slug: string }) {
   if (publications.length === 0) return null;
   return (
     <section id="checked" className="scroll-mt-20 border-t pt-10 first:border-0 first:pt-0">
-      <h2 className="mb-5 text-lg font-semibold">Checked on the server</h2>
+      <h2 className="mb-5 text-lg font-semibold">Measurement details</h2>
       <div className="space-y-6">
         {publications.map((item) => (
           <article key={item.id} className="rounded-lg border bg-background p-4 text-sm">
@@ -103,6 +103,20 @@ export async function CheckedOnServer({ slug }: { slug: string }) {
                   ))}
                 </tbody>
               </table>
+            )}
+            <p className="mb-3">Energy: not measured.</p>
+            {item.synthesis?.base && (item.synthesis.zbbboth ?? item.synthesis.ext) && (
+              <p className="mb-3">
+                {(() => {
+                  const baseF = item.synthesis!.base.fmax_mhz;
+                  const extF = (item.synthesis!.zbbboth ?? item.synthesis!.ext).fmax_mhz;
+                  const gap = Math.abs(extF.median - baseF.median);
+                  const span = Math.max(baseF.max - baseF.min, extF.max - extF.min);
+                  return gap <= span
+                    ? "No frequency loss: the median Fmax gap is inside the wider seed span. The flow does not separate a critical-path move from placement noise."
+                    : "The median Fmax gap is outside the seed span.";
+                })()}
+              </p>
             )}
             {item.readings?.map((reading) => (
               <p key={reading.name} className="mb-2">

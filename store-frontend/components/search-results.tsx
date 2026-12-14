@@ -16,6 +16,11 @@ import {
   type ParsedSearchParams,
 } from "@/lib/search-params";
 import { PackageCard } from "@/components/package-card";
+import {
+  APPLICATION_AREAS,
+  compareOffers,
+  type ExtensionOffer,
+} from "@/lib/extension-offer";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +32,7 @@ export type SearchResultsProps = {
   initialError: string | null;
   initialSearchKey: string;
   initialParsed: ParsedSearchParams;
+  offers: Record<string, ExtensionOffer>;
 };
 
 function CardSkeleton() {
@@ -38,6 +44,7 @@ export function SearchResults({
   initialError,
   initialSearchKey,
   initialParsed,
+  offers,
 }: SearchResultsProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -118,11 +125,49 @@ export function SearchResults({
     }
     if (st === "downloads" || st === "created") params.set("sort", st);
     if (ord === "asc" || ord === "desc") params.set("order", ord);
+    for (const key of ["rank", "field", "license", "core"]) {
+      const current = searchParams.get(key);
+      if (current) params.set(key, current);
+    }
 
     router.replace(`/search?${params.toString()}`);
   }
 
   const structuredFilters = hasStructuredFilters(parsed);
+  const rankParam = searchParams.get("rank");
+  const rank = rankParam === "area" || rankParam === "experiments" ? rankParam : "gain";
+  const field = searchParams.get("field") ?? "";
+  const license = searchParams.get("license") ?? "";
+  const core = searchParams.get("core") ?? "";
+
+  function setRankFilter(key: string, value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set(key, value);
+    else params.delete(key);
+    router.replace(`/search?${params.toString()}`);
+  }
+
+  const licenses = Array.from(
+    new Set(
+      packages.flatMap((pkg) => {
+        const value = offers[pkg.slug]?.license ?? pkg.license ?? "";
+        return value ? [value] : [];
+      }),
+    ),
+  ).sort();
+  const cores = Array.from(
+    new Set(packages.map((pkg) => offers[pkg.slug]?.core).filter((value): value is string => Boolean(value))),
+  ).sort();
+
+  const listed = packages
+    .filter((pkg) => {
+      const offer = offers[pkg.slug];
+      if (field && offer?.area !== field) return false;
+      if (license && (offer?.license ?? pkg.license) !== license) return false;
+      if (core && offer?.core !== core) return false;
+      return true;
+    })
+    .sort((a, b) => compareOffers(rank, offers[a.slug], offers[b.slug]));
 
   return (
     <div className="container max-w-6xl px-4 py-10">
@@ -251,20 +296,75 @@ export function SearchResults({
               )}
             </>
           ) : (
-            "All Extensions"
+            "Registry"
           )}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">Pre-silicon bridge</span>: evaluate RISC-V
-            extensions before RTL/FPGA/ASIC decisions.
+            Sort by gain, area, or experiments. Filter by application, license, and core.
           </p>
         </div>
         {!loading && !error && (
           <p className="shrink-0 text-sm text-muted-foreground">
-            {packages.length} Extension{packages.length !== 1 ? "s" : ""}
+            {listed.length} Extension{listed.length !== 1 ? "s" : ""}
           </p>
         )}
       </div>
+
+      {!loading && !error && (
+        <div className="mb-6 flex flex-wrap gap-3">
+          <label className="space-y-1 text-xs text-muted-foreground">
+            Sort
+            <select
+              value={rank}
+              onChange={(event) => setRankFilter("rank", event.target.value === "gain" ? "" : event.target.value)}
+              className="mt-1 flex h-9 w-full min-w-[11rem] rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            >
+              <option value="gain">Highest gain</option>
+              <option value="area">Lowest area cost</option>
+              <option value="experiments">Most experiments</option>
+            </select>
+          </label>
+          <label className="space-y-1 text-xs text-muted-foreground">
+            Application
+            <select
+              value={field}
+              onChange={(event) => setRankFilter("field", event.target.value)}
+              className="mt-1 flex h-9 w-full min-w-[11rem] rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            >
+              <option value="">All areas</option>
+              {APPLICATION_AREAS.map((area) => (
+                <option key={area} value={area}>{area}</option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs text-muted-foreground">
+            License
+            <select
+              value={license}
+              onChange={(event) => setRankFilter("license", event.target.value)}
+              className="mt-1 flex h-9 w-full min-w-[11rem] rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            >
+              <option value="">All licenses</option>
+              {licenses.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs text-muted-foreground">
+            Core
+            <select
+              value={core}
+              onChange={(event) => setRankFilter("core", event.target.value)}
+              className="mt-1 flex h-9 w-full min-w-[11rem] rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            >
+              <option value="">All cores</option>
+              {cores.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
 
       {error ? (
         <Alert variant="destructive" className="max-w-xl">
@@ -284,10 +384,10 @@ export function SearchResults({
             <CardSkeleton key={i} />
           ))}
         </div>
-      ) : packages.length === 0 ? (
+      ) : listed.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-muted/20 py-20 text-center">
           <p className="font-medium text-foreground">No Extensions found</p>
-          {query || structuredFilters ? (
+          {query || structuredFilters || field || license || core ? (
             <p className="mt-2 text-sm text-muted-foreground">
               Try different keywords or filters, or{" "}
               <button
@@ -305,9 +405,9 @@ export function SearchResults({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {packages.map((pkg) => (
-            <PackageCard key={pkg.id} pkg={pkg} />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {listed.map((pkg) => (
+            <PackageCard key={pkg.id} pkg={pkg} offer={offers[pkg.slug]} />
           ))}
         </div>
       )}
