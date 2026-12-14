@@ -1,8 +1,5 @@
 import { loadPublications, type Publication } from "@/components/checked-on-server";
 
-/** Mean wall time of the five recorded try runs. All five are Xphasor. */
-export const TRY_SECONDS = 3.1;
-
 export type CatalogEntry = {
   line: string;
   area: "Energy" | "Communication" | "Protocols";
@@ -133,7 +130,7 @@ export function offerFromPublication(publication: Publication): ExtensionOffer |
     sideGainLabel: sideGain != null ? `Zbb on both sides: ${oneDecimal(sideGain)}×` : null,
     lutDelta,
     areaLabel: `${sign}${lutDelta} LUT4 · ${sign}${pct}% of the core`,
-    tryLabel: `Test on your code in ~${TRY_SECONDS} s`,
+    tryLabel: "Test on your code",
     license: publication.license ?? null,
     openRtl: publication.open_rtl === true,
     paperDoi: catalog?.paperDoi ?? null,
@@ -152,6 +149,15 @@ export function offerFromPublication(publication: Publication): ExtensionOffer |
       },
     ],
   };
+}
+
+export function withMeasuredTry(
+  offer: ExtensionOffer,
+  seconds: number | undefined,
+): ExtensionOffer {
+  if (seconds == null || !Number.isFinite(seconds)) return offer;
+  const shown = (Math.round(seconds * 10) / 10).toFixed(1);
+  return { ...offer, tryLabel: `Test on your code in ~${shown} s` };
 }
 
 export async function loadOffers(slugs: string[]): Promise<Record<string, ExtensionOffer>> {

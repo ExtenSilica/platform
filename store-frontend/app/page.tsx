@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { HomeIndex } from "@/components/home-index";
 import { fetchPackages } from "@/lib/api";
 import { loadOffers, type ExtensionOffer } from "@/lib/extension-offer";
+import { applyTryTimes } from "@/lib/live-measurements";
 import { pickDiverseHomePackages } from "@/lib/home-packages";
 import type { RegistryPackage } from "@/lib/types";
 
@@ -14,7 +15,7 @@ async function loadHome(): Promise<{
   try {
     const catalog = await fetchPackages({ limit: 80, sort: "created", order: "desc" });
     const packages = pickDiverseHomePackages(catalog, 6);
-    const offers = await loadOffers(packages.map((pkg) => pkg.slug));
+    const offers = applyTryTimes(await loadOffers(packages.map((pkg) => pkg.slug)));
     return { packages, offers };
   } catch {
     return { packages: [], offers: {} };

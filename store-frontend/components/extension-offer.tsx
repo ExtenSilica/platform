@@ -63,7 +63,7 @@ export function OfferBody({
             Paper · DOI
           </a>
         )}
-        {offer.noFrequencyLoss && <Badge>No frequency loss</Badge>}
+        {offer.noFrequencyLoss && <Badge>No significant frequency loss</Badge>}
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{offer.reviewsLabel}</p>
       <p className="mt-1 text-sm">
@@ -106,7 +106,13 @@ function Bar({
   );
 }
 
-export function ExtensionStory({ offer }: { offer: ExtensionOffer }) {
+export function ExtensionStory({
+  offer,
+  remeasure,
+}: {
+  offer: ExtensionOffer;
+  remeasure: string | null;
+}) {
   return (
     <div className="container max-w-6xl space-y-8 px-4 py-8">
       {offer.usage && (
@@ -147,7 +153,11 @@ export function ExtensionStory({ offer }: { offer: ExtensionOffer }) {
       </div>
       <div id="history" className="space-y-2 text-sm text-muted-foreground">
         <p>No public experiments yet.</p>
-        <p>No weekly remediations are recorded.</p>
+        <p>
+          {remeasure
+            ? `Last weekly re-measurement: ${remeasure}.`
+            : "No weekly re-measurements recorded yet."}
+        </p>
       </div>
     </div>
   );

@@ -26,6 +26,20 @@ export type Publication = {
   checked?: string[];
 };
 
+function describeReading(reading: Reading): string {
+  const ratio = reading.time_us.acc > 0 ? reading.time_us.ref / reading.time_us.acc : 0;
+  const gain = (Math.round(ratio * 10) / 10).toFixed(1);
+  const refCycles = reading.cycles.ref.toLocaleString("en-US");
+  const accCycles = reading.cycles.acc.toLocaleString("en-US");
+  const refUs = reading.time_us.ref.toLocaleString("en-US");
+  const accUs = reading.time_us.acc.toLocaleString("en-US");
+  const numbers = `The reference takes ${refCycles} cycles and ${refUs} µs. The extension takes ${accCycles} cycles and ${accUs} µs, ${gain}× faster.`;
+  if (reading.name === "zbb_both") {
+    return `With Zbb on both sides, the reference takes ${refCycles} cycles and ${refUs} µs. The extension takes ${accCycles} cycles and ${accUs} µs, ${gain}× faster. The reference time uses the Fmax of the Zbb core without the extension.`;
+  }
+  return numbers;
+}
+
 export async function loadPublications(slug: string): Promise<Publication[]> {
   try {
     const response = await fetch(`${EXPERIMENT_API}/publications/${slug}`, {
@@ -113,16 +127,14 @@ export async function CheckedOnServer({ slug }: { slug: string }) {
                   const gap = Math.abs(extF.median - baseF.median);
                   const span = Math.max(baseF.max - baseF.min, extF.max - extF.min);
                   return gap <= span
-                    ? "No frequency loss: the median Fmax gap is inside the wider seed span. The flow does not separate a critical-path move from placement noise."
+                    ? "No significant frequency loss: the median Fmax gap is inside the wider seed span. The flow does not separate a critical-path move from placement noise."
                     : "The median Fmax gap is outside the seed span.";
                 })()}
               </p>
             )}
             {item.readings?.map((reading) => (
               <p key={reading.name} className="mb-2">
-                {reading.name}: reference {reading.cycles.ref} cycles, {reading.time_us.ref} µs;
-                extension {reading.cycles.acc} cycles, {reading.time_us.acc} µs.
-                {reading.note ? ` ${reading.note}` : ""}
+                {describeReading(reading)}
               </p>
             ))}
             {item.encoding_warnings && item.encoding_warnings.length > 0 && (

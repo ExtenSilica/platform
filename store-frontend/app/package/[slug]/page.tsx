@@ -23,7 +23,8 @@ import { Badge } from "@/components/ui/badge";
 import { ClaimOwnershipCard } from "@/components/claim-ownership-card";
 import { CheckedOnServer, loadPublications, measuredIsa } from "@/components/checked-on-server";
 import { ExtensionStory, OfferBody } from "@/components/extension-offer";
-import { offerFromPublication } from "@/lib/extension-offer";
+import { offerFromPublication, withMeasuredTry } from "@/lib/extension-offer";
+import { experimentAverages, lastRemeasurementLabel } from "@/lib/live-measurements";
 import { StandardStatusBadge } from "@/components/standard-status-badge";
 import { PortStatusBadge } from "@/components/port-status-badge";
 import { PORT_STATUS_INFO, isRealConflict } from "@/lib/types";
@@ -213,7 +214,11 @@ export default async function PackagePage({
     loadPublications(params.slug),
   ]);
   const measured = measuredIsa(publications);
-  const offer = publications[0] ? offerFromPublication(publications[0]) : null;
+  const measuredOffer = publications[0] ? offerFromPublication(publications[0]) : null;
+  const offer = measuredOffer
+    ? withMeasuredTry(measuredOffer, experimentAverages()[params.slug])
+    : null;
+  const remeasure = lastRemeasurementLabel();
 
   const conflictsResponse = await fetchPackageConflicts(pkg.id).catch(() => null);
   const conflicts = conflictsResponse?.conflicts ?? [];
@@ -477,7 +482,7 @@ export default async function PackagePage({
         </nav>
       </div>
 
-      {offer && <ExtensionStory offer={offer} />}
+      {offer && <ExtensionStory offer={offer} remeasure={remeasure} />}
 
       {/* ── Body ─────────────────────────────────────────────────────────── */}
       <div className="container max-w-6xl px-4 py-10">

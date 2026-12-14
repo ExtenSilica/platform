@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { fetchPackages } from "@/lib/api";
 import { SearchResults } from "@/components/search-results";
 import { loadOffers, type ExtensionOffer } from "@/lib/extension-offer";
+import { applyTryTimes } from "@/lib/live-measurements";
 import {
   buildSearchPageDescription,
   buildSearchPageTitle,
@@ -38,7 +39,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   try {
     initialPackages = await fetchPackages(toListPackagesQuery(parsed));
-    offers = await loadOffers(initialPackages.map((pkg) => pkg.slug));
+    offers = applyTryTimes(await loadOffers(initialPackages.map((pkg) => pkg.slug)));
   } catch (err) {
     console.error("[search/page]", err);
     initialError = "Could not reach the registry. Is the backend running?";
