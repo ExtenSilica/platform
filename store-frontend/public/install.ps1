@@ -132,8 +132,8 @@ try {
 Say ""
 Say "Done! Get started:"
 Say ""
-Write-Host "  xsil search         " -NoNewline; Write-Host "# browse packages"  -ForegroundColor DarkGray
-Write-Host "  xsil install <pkg>  " -NoNewline; Write-Host "# install a package" -ForegroundColor DarkGray
+Write-Host "  xsil try --extension <name> prog.c  " -NoNewline; Write-Host "# measure your C" -ForegroundColor DarkGray
+Write-Host "  xsil new <name>     " -NoNewline; Write-Host "# start a package" -ForegroundColor DarkGray
 Write-Host "  xsil login          " -NoNewline; Write-Host "# authenticate to publish" -ForegroundColor DarkGray
 Say ""
 Write-Host "Docs: https://extensilica.com"

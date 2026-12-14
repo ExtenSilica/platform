@@ -20,15 +20,14 @@ export default function PrivacyPage() {
 
         <Section id="overview" title="Overview">
           <p>
-            ExtenSilica is a public package registry for <C>.xsil</C> packages. This
-            policy explains what data we collect, why we collect it, how we store it,
-            and your rights with respect to it.
+            ExtenSilica checks a custom RISC-V extension and measures cycles, time
+            and area. This policy explains what data we collect, why we collect it,
+            how we store it, and your rights with respect to it.
           </p>
           <p>
-            Our analytics model is intentionally <Strong>package-centric, not
-            user-surveillance-centric</Strong>. Download statistics track which packages
-            and versions are downloaded and on which day — not who downloaded them.
-            No user identity is attached to download events.
+            An experiment is tied to the signed-in account. A private experiment
+            deletes the C source after the run. We do not sell your data, serve
+            advertising, or use third-party analytics.
           </p>
         </Section>
 
@@ -65,10 +64,9 @@ export default function PrivacyPage() {
               toolchain, license, keywords, README, repository URL, changelog.
             </li>
             <li>
-              Honest-classification fields you set on the package:{" "}
-              <C>standardStatus</C> (ratified / draft / vendor / research /
-              custom) and <C>authority</C> (free-text spec authority). These
-              are public and rendered on the package page.
+              The measurement the server produced for that package: cycles, time
+              and area, and the checks that passed. That record is public on the
+              extension page.
             </li>
             <li>The <C>.xsil</C> archive file, stored in blob storage.</li>
             <li>
@@ -77,39 +75,17 @@ export default function PrivacyPage() {
             </li>
             <li>Publish timestamp and the authoring account ID.</li>
             <li>
-              A server-set <C>portStatus</C> recording how the package was put on
-              the platform (<C>seeded</C> for catalog-seed bot publishes,{" "}
-              <C>claimed</C> after an approved ownership request,{" "}
-              <C>official</C> after admin identity verification, etc.). This
-              field is never read from the manifest you upload.
+              The account that published it. The server does not list a package
+              that has not passed the gate.
             </li>
           </Ul>
-
-          <p className="pt-2">
-            <Strong>1.2.1  Catalog-seeded packages.</Strong> A subset of packages
-            on ExtenSilica are auto-published by us using a designated
-            catalog-seed bot account sourcing content from public upstream
-            repositories. The bot account is operated by ExtenSilica staff; no
-            third-party account data is involved. Packages it publishes carry
-            the upstream author&rsquo;s attribution (as visible in the upstream
-            repository) and are clearly badged <C>seeded</C> in the UI. See{" "}
-            <a href="/legal/terms#catalog-labels" className="text-primary underline">
-              Terms § 3
-            </a>{" "}
-            for the policy and{" "}
-            <a href="/legal/dmca#seeded-packages" className="text-primary underline">
-              DMCA § &ldquo;Seeded packages&rdquo;
-            </a>{" "}
-            for the upstream-maintainer claim flow.
-          </p>
 
           <p className="pt-2"><Strong>1.3  Download events</Strong></p>
           <p>
             When a <C>.xsil</C> file is downloaded we record a{" "}
             <Strong>daily bucket</Strong>: package ID, version ID, date, and
             download count. No user identity, IP address, or user-agent string is
-            stored in this bucket. Download statistics are used solely to display
-            per-package and per-version counters on the registry website.
+            stored in this bucket. The public site does not show a download counter.
           </p>
 
           <p className="pt-2"><Strong>1.4  Server access logs</Strong></p>

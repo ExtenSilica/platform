@@ -61,7 +61,7 @@ export default async function CompatibilityPage() {
           What &ldquo;shared major opcode&rdquo; means here
         </p>
         <p className="mt-1 text-muted-foreground">
-          Many ratified extensions live under the same 7-bit major opcode by
+          Many extensions live under the same 7-bit major opcode by
           design — every RVV vector instruction sits at{" "}
           <span className="font-mono">OP-V 0x57</span>, atomics at{" "}
           <span className="font-mono">AMO 0x2F</span>, immediate ops at{" "}

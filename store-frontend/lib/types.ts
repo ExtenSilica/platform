@@ -200,7 +200,6 @@ export interface RegistryTarget {
   portCount: number;
   verifiedPortCount: number;
   openPortRequestCount: number;
-  availableRewardXsil: number;
 }
 
 export interface RegistryPort {
@@ -220,7 +219,6 @@ export interface RegistryPort {
   sourceUrl?: string | null;
   evidenceUrl?: string | null;
   evidence?: string | null;
-  rewardXsil?: number | null;
   verifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -645,7 +643,6 @@ export interface ImplementationRequest {
   target?: Pick<RegistryTarget, "id" | "slug" | "name" | "kind"> | null;
   backendSlug?: string | null;
   backendName?: string | null;
-  rewardXsil?: number | null;
   acceptanceCriteriaSummary?: string | null;
   fundingContactEmail?: string | null;
   fundingNote?: string | null;
@@ -712,7 +709,6 @@ export interface CreateImplementationRequestInput {
   targetId?: number | null;
   backendSlug?: string | null;
   backendName?: string | null;
-  rewardXsil?: number | null;
   acceptanceCriteriaSummary?: string | null;
   fundingContactEmail?: string | null;
   fundingNote?: string | null;
@@ -727,7 +723,6 @@ export interface PatchImplementationRequestInput {
   targetId?: number | null;
   backendSlug?: string | null;
   backendName?: string | null;
-  rewardXsil?: number | null;
   acceptanceCriteriaSummary?: string | null;
   fundingContactEmail?: string | null;
   fundingNote?: string | null;

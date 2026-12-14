@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   Building2,
   Calendar,
-  Download,
   ExternalLink,
   Globe,
   Package,
@@ -16,7 +15,6 @@ import {
   Linkedin,
 } from "lucide-react";
 import type { Organization } from "@/lib/types";
-import { PackageCapabilityChips } from "@/components/package-capability-chips";
 import { OrgManageSettingsLink } from "@/components/org-manage-settings-link";
 
 export async function generateMetadata({
@@ -63,8 +61,6 @@ export default async function OrgPage({
   const owners = org.members.filter((m) => m.role === "owner");
   const admins = org.members.filter((m) => m.role === "admin");
   const members = org.members.filter((m) => m.role === "member");
-
-  const totalDownloads = org.packages.reduce((s, p) => s + p.totalDownloads, 0);
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-10">
@@ -114,10 +110,6 @@ export default async function OrgPage({
             <span className="flex items-center gap-1">
               <Package className="w-3.5 h-3.5" />
               {org.packages.length} package{org.packages.length !== 1 ? "s" : ""}
-            </span>
-            <span className="flex items-center gap-1">
-              <Download className="w-3.5 h-3.5" />
-              {totalDownloads.toLocaleString()} downloads
             </span>
             {org.websiteUrl && (
               <a
@@ -185,15 +177,6 @@ export default async function OrgPage({
                     <p className="text-sm text-muted-foreground line-clamp-1">
                       {pkg.description}
                     </p>
-                    <PackageCapabilityChips
-                      level={pkg.readinessLevel ?? pkg.maturityLevel}
-                      badges={pkg.capabilityBadges}
-                      maxBadges={4}
-                    />
-                  </div>
-                  <div className="text-xs text-muted-foreground whitespace-nowrap flex items-center gap-1 pt-0.5">
-                    <Download className="w-3 h-3" />
-                    {pkg.totalDownloads.toLocaleString()}
                   </div>
                 </Link>
               ))}

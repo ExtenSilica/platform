@@ -33,20 +33,17 @@ export default function TermsPage() {
 
         <Section id="service" title="2. Description of the Service">
           <p>
-            ExtenSilica is a free, public package registry for{" "}
-            <C>.xsil</C> packages — versioned, self-describing archives containing
-            RISC-V simulation assets, toolchains, test suites, documentation, and
-            optional FPGA artifacts. The Service allows registered users to publish
-            packages and permits anyone to discover, browse, and download them.
+            ExtenSilica checks a custom RISC-V extension and measures cycles, time
+            and area on real RTL. A registered user publishes a <C>.xsil</C>{" "}
+            package with <C>xsil publish</C>. The package is listed only if the
+            server gate passes. Anyone can browse a listed extension and, with an
+            account, run their own C on it.
           </p>
           <p>
-            The Service additionally offers an <Strong>Extension Wizard</Strong>{" "}
-            (web form at <C>/wizard</C> and CLI command <C>xsil new</C>) that
-            scaffolds a <C>.xsil</C> skeleton — manifest, opcode header, Spike
-            extension stub, examples, tests, license, and changelog — without
-            requiring an account. The wizard generates files locally (CLI) or
-            streams them in-memory to your browser (web); it does not publish on
-            your behalf.
+            <C>xsil new &lt;name&gt;</C> writes the skeleton on your machine:
+            manifest, CFU RTL, C header, <C>xs_ref</C> and <C>xs_acc</C>, and the
+            license. It does not publish on your behalf. The page at <C>/wizard</C>{" "}
+            points at that command.
           </p>
           <p>
             The Service is provided free of charge. We reserve the right to
@@ -73,78 +70,42 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="catalog-labels" title="4. Catalog Labels and Catalog-Seeded Packages">
+        <Section id="catalog-labels" title="4. What is listed">
           <p>
-            <Strong>Honest classification (<C>standardStatus</C>).</Strong> Every
-            package on ExtenSilica is labeled with one of five values describing
-            its relationship to the RISC-V standard: <C>ratified</C>,{" "}
-            <C>draft</C>, <C>vendor</C>, <C>research</C>, or <C>custom</C>. The
-            label is set by the publisher (or, for catalog-seeded packages, by
-            ExtenSilica based on public upstream sources) and is informational
-            only. ExtenSilica does not warrant the accuracy of any label and is
-            not a substitute for the canonical specification published by{" "}
-            <Strong>RISC-V International</Strong> or any other standards body.
-            References to RISC-V International, vendor names, or research groups
-            in catalog labels and metadata are descriptive and do not imply
-            endorsement, sponsorship, or affiliation.
+            <Strong>A listed package is a custom extension the server measured.</Strong>{" "}
+            The RTL has to target the NEORV32 custom function unit and run. The
+            package also needs a C header, <C>xs_ref</C> and <C>xs_acc</C>, and a
+            manifest. ExtenSilica lists the package only after the server checks
+            those parts and measures cycles, time and area. A specification sheet
+            that never ran is not listed.
           </p>
           <p>
-            <Strong>Provenance (<C>portStatus</C>).</Strong> ExtenSilica
-            additionally tracks how a package was put on the platform:{" "}
-            <C>seeded</C> (auto-published by our catalog-seed agent from public
-            upstream sources), <C>community_port</C> (ported by a non-upstream
-            community member), <C>claimed</C> (the current owner went through
-            the ownership-claim flow), <C>official</C> (an ExtenSilica admin
-            verified the publisher&rsquo;s identity / affiliation), or{" "}
-            <C>archived</C>. This field is set by the Service, never by the
-            publisher, and is shown as a badge on the package page.
+            The measurement is a report of that run. It is not a warranty, and it
+            is not a statement by <Strong>RISC-V International</Strong>. ExtenSilica
+            is not affiliated with RISC-V International. Names of other projects
+            in a package description do not imply endorsement.
           </p>
           <p>
-            <Strong>Catalog-seeded packages.</Strong> A subset of packages on
-            ExtenSilica are auto-published by us using a designated bot account
-            (a &ldquo;<Strong>catalog-seed agent</Strong>&rdquo;) sourcing
-            metadata and content from public upstream repositories. These
-            packages:
+            The author keeps the license declared in the manifest. Adoption is the
+            repository or the contact the author names. ExtenSilica does not
+            relicense that work.
           </p>
-          <Ul>
-            <li>
-              Are clearly badged as <C>seeded</C> in the UI so visitors can see
-              they have not (yet) been blessed by the upstream maintainer.
-            </li>
-            <li>
-              Are distributed under the same license declared by the upstream
-              project. ExtenSilica does not relicense upstream content.
-            </li>
-            <li>
-              Do not imply that the upstream maintainer endorses, sponsors, or
-              is affiliated with ExtenSilica.
-            </li>
-            <li>
-              May be claimed by the upstream maintainer at any time via the{" "}
-              <Strong>Request authorship</Strong> flow described in Section 4
-              below, or removed on request (see Section 8).
-            </li>
-          </Ul>
         </Section>
 
         <Section id="ownership-claims" title="5. Ownership and Authorship Claims">
           <p>
             <Strong>Authors retain ownership.</Strong> ExtenSilica does not claim
-            any intellectual property rights over packages — whether published by
-            their authors or ported by the catalog-seed agent. Each package is
+            any intellectual property rights over packages. Each package is
             distributed under the license declared in its manifest.
           </p>
           <p>
-            <Strong>Request authorship.</Strong> If you are the upstream
-            maintainer of an extension that appears on ExtenSilica under another
-            account (typically a catalog-seed bot account, or a community
-            porter), you may file an <Strong>ownership request</Strong> from the
-            package page. ExtenSilica administrators review each request and, on
-            approval, transfer the package ownership to your account and flip
-            its <C>portStatus</C> to <C>claimed</C>. Approval is at our
-            discretion; we may require evidence of upstream affiliation
-            (commit-signing GPG keys, domain control, official repository
-            membership, etc.).
+            <Strong>Request authorship.</Strong> If a package appears under
+            another account and you are the author, you may file an{" "}
+            <Strong>ownership request</Strong> from the package page. ExtenSilica
+            administrators review each request and, on approval, transfer the
+            package to your account. Approval is at our discretion; we may
+            require evidence of authorship (commit-signing keys, domain control,
+            or repository membership).
           </p>
           <p>
             Filing a knowingly false ownership request, or one made in bad
@@ -272,10 +233,9 @@ export default function TermsPage() {
               Upload content that infringes the intellectual property rights of others.
             </li>
             <li>
-              Mislabel a package&rsquo;s <C>standardStatus</C> — in particular,
-              labeling a non-frozen extension as <C>ratified</C>. The registry
-              audits these labels periodically; repeated misrepresentation may
-              result in package removal and account suspension.
+              Present a measurement, a license, or an authorship claim that the
+              server did not check. Repeated misrepresentation may result in
+              package removal and account suspension.
             </li>
             <li>
               Use the Service in any manner inconsistent with applicable laws or
@@ -310,15 +270,11 @@ export default function TermsPage() {
             depending on the completeness of the request and the nature of the claim.
           </p>
           <p>
-            <Strong>Seeded packages — preferred remedy.</Strong> If you are the
-            upstream maintainer of a package that ExtenSilica has auto-published
-            under our catalog-seed bot account (badged <C>seeded</C>), the fastest
-            remedy in most cases is to <Strong>claim authorship</Strong> via the
-            ownership-request flow described in Section 4. Once approved you
-            become the owner of the package and can yank, update, or have it
-            removed at your discretion. A DMCA or takedown request is also
-            available, but claiming the package is usually faster and lets you
-            keep its install history and identifiers intact.
+            <Strong>Wrong account.</Strong> If a package is listed under an
+            account that is not the author&rsquo;s, the usual path is the
+            ownership request in Section 5. Once approved, that author can update
+            the package or ask for it to be removed. A takedown request remains
+            available.
           </p>
           <p>
             <Strong>Yanking vs. deletion.</Strong> Because published versions are
@@ -372,14 +328,8 @@ export default function TermsPage() {
             third-party packages published on the registry.
           </p>
           <p>
-            <Strong>Catalog labels are informational.</Strong> The{" "}
-            <C>standardStatus</C>, <C>authority</C>, and <C>portStatus</C>{" "}
-            fields displayed on package pages are best-effort metadata. They do
-            not constitute legal advice, technical certification, an
-            endorsement, or a representation of conformance with any
-            specification or standard. Always consult the canonical
-            specification and the upstream maintainer before relying on a
-            package for production use.
+            <Strong>A measurement is a report of that run.</Strong> It is not a
+            warranty, a certification, or a statement by a standards body.
           </p>
         </Section>
 

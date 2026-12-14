@@ -129,7 +129,7 @@ export function ImplementationRequestsList() {
             id="req-cap-filter"
             value={capabilityFilter}
             onChange={(e) => setCapabilityFilter(e.target.value)}
-            placeholder="e.g. spike, CVA6"
+            placeholder="e.g. NEORV32 CFU"
             className="h-9 w-40 text-sm sm:w-52"
             title="Substring match on each request's optional target field"
           />

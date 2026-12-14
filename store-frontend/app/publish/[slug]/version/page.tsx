@@ -202,7 +202,7 @@ export default function PublishVersionPage() {
       if (response.missing.length > 0 || unresolvedDeclared.length > 0) {
         setDepReady(false);
         setDepCheckError(
-          "Some tools are not registered as ExtenSilica artifacts yet. You can still publish; xsil install/run may need manual deps or a matching registry upload."
+          "Some declared tools are not registered yet. The server lists the package only if the gate passes."
         );
       } else {
         setDepReady(true);
@@ -312,13 +312,8 @@ export default function PublishVersionPage() {
       <Alert className="mb-6 border-muted bg-muted/30">
         <AlertCircle className="h-4 w-4 text-muted-foreground" />
         <AlertDescription className="text-muted-foreground">
-          Any <code className="mx-1 rounded bg-muted px-1 py-0.5 font-mono text-xs">resolution.mode</code>{" "}
-          (<code className="font-mono text-xs">bundled</code>,{" "}
-          <code className="font-mono text-xs">resolved</code>,{" "}
-          <code className="font-mono text-xs">host-dependent</code>) can be published.
-          For <code className="font-mono text-xs">resolved</code> with{" "}
-          <code className="font-mono text-xs">dependencies.tools</code>, use the check below
-          to confirm registry artifacts — optional but helps catch missing uploads before users install.
+          The server measures with its pinned toolchain. A package is listed only
+          if the gate passes. The check below is optional.
         </AlertDescription>
       </Alert>
 
@@ -449,10 +444,10 @@ export default function PublishVersionPage() {
                 />
               </Field>
 
-              <Field label="ISA" htmlFor="isa" hint="e.g. RV64GCV, RV32IM">
+              <Field label="ISA" htmlFor="isa" hint="rv32imc_zicsr_zifencei">
                 <Input
                   id="isa"
-                  placeholder="RV64GCV"
+                  placeholder="rv32imc_zicsr_zifencei"
                   value={isa}
                   onChange={(e) => setIsa(e.target.value)}
                   className="font-mono"
@@ -462,11 +457,11 @@ export default function PublishVersionPage() {
               <Field
                 label="Declared support"
                 htmlFor="targets"
-                hint="Optional comma-separated package metadata: spike, qemu, llvm, fpga"
+                hint="Optional. The server measures the NEORV32 CFU; this note is not the measurement."
               >
                 <Input
                   id="targets"
-                  placeholder="spike, qemu"
+                  placeholder="neorv32, cfu"
                   value={targets}
                   onChange={(e) => setTargets(e.target.value)}
                 />

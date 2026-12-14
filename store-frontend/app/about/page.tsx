@@ -10,46 +10,63 @@ import {
 import { CONTACT_EMAIL, LEGAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-contact";
 
 export const metadata: Metadata = {
-  title: "About — ExtenSilica",
+  title: "About",
   description:
-    "What the ExtenSilica RISC-V extension registry stores, who operates it, and where the team is based.",
+    "ExtenSilica checks custom RISC-V extensions and measures cycles, time and area on real RTL.",
 };
 
 export default function AboutPage() {
   return (
     <InfoPage
       title="About ExtenSilica"
-      subtitle="A public catalog for versioned RISC-V ISA extension packages."
-      updated="August 2026"
+      subtitle="The server checks a custom extension, then measures it on your code."
+      updated="13 December 2026"
       current="/about"
     >
       <div className="space-y-10">
-        <InfoSection id="mission" title="What we build">
+        <InfoSection id="mission" title="What the server does">
           <p>
-            ExtenSilica is a <InfoStrong>free, public registry for RISC-V ISA extensions</InfoStrong>.
-            It gives maintainers one place to publish versioned packages and gives users one place
-            to discover, inspect, install, and cite them.
+            ExtenSilica runs a custom RISC-V extension on real RTL. You pick an
+            extension, send C, and the server returns cycles, time and area.
           </p>
           <p>
-            The open <InfoC>.xsil</InfoC> format carries identity, upstream provenance, ISA
-            requirements, encodings, dependencies, documentation, checksums, and optional
-            simulator, toolchain, RTL, test, example, or hardware artifacts. ExtenSilica stores
-            and indexes that package metadata without making claims beyond what the archive declares.
+            A package is listed only when that check passes. The RTL has to
+            target the NEORV32 custom function unit and actually run. The server
+            also requires a C header, <InfoC>xs_ref</InfoC> and <InfoC>xs_acc</InfoC>,
+            and a manifest. It does not list a specification sheet that never ran.
           </p>
         </InfoSection>
 
-        <InfoSection id="operator" title="Who operates the registry">
+        <InfoSection id="measure" title="What is measured">
           <p>
-            The platform is operated by <InfoStrong>ExtenSilica</InfoStrong> as interim
-            technical steward. ExtenSilica is an independent project and is{" "}
+            The reference program and the extension run in the same binary, on
+            the same SoC, with no cache. Time uses the median Fmax. The reference
+            time uses the Fmax of the core without the CFU. Area is the ECP5
+            result, including the LUT cost of the extension.
+          </p>
+          <p>
+            Try it at{" "}
+            <Link href="/try" className="text-primary underline">
+              /try
+            </Link>
+            . The published measurements are on each extension page, under
+            Checked on the server.
+          </p>
+        </InfoSection>
+
+        <InfoSection id="operator" title="Who operates it">
+          <p>
+            The platform is operated by <InfoStrong>ExtenSilica</InfoStrong>.
+            It is an independent project and is{" "}
             <InfoStrong>not affiliated with RISC-V International</InfoStrong>.
           </p>
           <p>
-            For stewardship boundaries and funding policy, see{" "}
+            Publishing is <InfoC>xsil new</InfoC>, then edit, then{" "}
+            <InfoC>xsil publish</InfoC>. The path is on{" "}
             <Link href="/contributing" className="text-primary underline">
               Contributing
             </Link>
-            . For the founder&apos;s background, see{" "}
+            . For the founder, see{" "}
             <Link href="/founder" className="text-primary underline">
               Founder
             </Link>
@@ -60,11 +77,6 @@ export default function AboutPage() {
         <InfoSection id="location" title="Where we are based">
           <p>
             <InfoStrong>São Paulo, Brazil</InfoStrong>
-          </p>
-          <p>
-            The registry and website are built and maintained from São Paulo. Community
-            contributors and Extension maintainers participate from many countries; the registry
-            itself is global and not limited to a single jurisdiction.
           </p>
         </InfoSection>
 
@@ -83,7 +95,7 @@ export default function AboutPage() {
               </a>
             </li>
             <li>
-              Account and registry support:{" "}
+              Account and support:{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary underline">
                 {SUPPORT_EMAIL}
               </a>
@@ -98,12 +110,6 @@ export default function AboutPage() {
               >
                 github.com/ExtenSilica
               </a>
-            </li>
-            <li>
-              <Link href="/faq" className="text-primary underline">
-                FAQ
-              </Link>{" "}
-              — publishing, accounts, and registry policy
             </li>
           </InfoUl>
         </InfoSection>

@@ -1,0 +1,134 @@
+const EXPERIMENT_API =
+  process.env.NEXT_PUBLIC_EXPERIMENT_API ?? "https://api.extensilica.com";
+
+type Area = { LUT4: number; FF: number; DP16KD: number; MULT18: number };
+type Fmax = { median: number; min: number; max: number };
+type Side = { march: string; xcfu: boolean; zbb: boolean; fast_shift: boolean };
+type Reading = {
+  name: string;
+  cycles: { ref: number; acc: number; calib_ref: number; calib_acc: number };
+  time_us: { ref: number; acc: number };
+  note?: string;
+};
+
+export type Publication = {
+  id: string;
+  extension: string;
+  version?: string;
+  license?: string;
+  author?: string;
+  open_rtl?: boolean;
+  adopt?: { kind: string; url?: string; contact?: string };
+  sides?: Record<string, Side | null>;
+  synthesis?: Record<string, { area: Area; fmax_mhz: Fmax }>;
+  readings?: Reading[];
+  encoding_warnings?: string[];
+  checked?: string[];
+};
+
+export async function loadPublications(slug: string): Promise<Publication[]> {
+  try {
+    const response = await fetch(`${EXPERIMENT_API}/publications/${slug}`, {
+      next: { revalidate: 60 },
+    });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { publications?: Publication[] };
+    return body.publications ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export function measuredIsa(publications: Publication[]): string | null {
+  const side = publications[0]?.sides?.acc;
+  if (!side?.march) return null;
+  return side.xcfu ? `${side.march} + Xcfu` : side.march;
+}
+
+function sideLine(label: string, side: Side) {
+  return (
+    <p key={label} className="text-sm">
+      <span className="font-medium">{label}.</span> {side.march}, Xcfu {side.xcfu ? "on" : "off"},
+      Zbb {side.zbb ? "on" : "off"}, fast shifter {side.fast_shift ? "on" : "off"}
+    </p>
+  );
+}
+
+export async function CheckedOnServer({ slug }: { slug: string }) {
+  const publications = await loadPublications(slug);
+  if (publications.length === 0) return null;
+  return (
+    <section id="checked" className="scroll-mt-20 border-t pt-10 first:border-0 first:pt-0">
+      <h2 className="mb-5 text-lg font-semibold">Checked on the server</h2>
+      <div className="space-y-6">
+        {publications.map((item) => (
+          <article key={item.id} className="rounded-lg border bg-background p-4 text-sm">
+            <p className="mb-3 text-muted-foreground">
+              Publication {item.id}. License {item.license}. Author {item.author}.
+            </p>
+            <p className="mb-3">
+              The reference program and the extension run in the same binary.
+              The reference time uses the Fmax of the core without the CFU.
+            </p>
+            {item.checked && (
+              <p className="mb-3">Checked: {item.checked.join(", ")}.</p>
+            )}
+            {item.sides && (
+              <div className="mb-3 space-y-1">
+                {item.sides.ref && sideLine("Reference core", item.sides.ref)}
+                {item.sides.acc && sideLine("Extension core", item.sides.acc)}
+                {item.sides.zbb_both && sideLine("Zbb on both sides", item.sides.zbb_both)}
+              </div>
+            )}
+            {item.synthesis && (
+              <table className="mb-3 w-full text-left">
+                <thead>
+                  <tr className="text-muted-foreground">
+                    <th className="py-1 pr-3 font-medium">Core</th>
+                    <th className="py-1 pr-3 font-medium">LUT4</th>
+                    <th className="py-1 pr-3 font-medium">FF</th>
+                    <th className="py-1 pr-3 font-medium">Fmax median</th>
+                    <th className="py-1 font-medium">Fmax range</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(item.synthesis).map(([name, row]) => (
+                    <tr key={name}>
+                      <td className="py-1 pr-3">{name}</td>
+                      <td className="py-1 pr-3">{row.area.LUT4}</td>
+                      <td className="py-1 pr-3">{row.area.FF}</td>
+                      <td className="py-1 pr-3">{row.fmax_mhz.median} MHz</td>
+                      <td className="py-1">{row.fmax_mhz.min}–{row.fmax_mhz.max} MHz</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {item.readings?.map((reading) => (
+              <p key={reading.name} className="mb-2">
+                {reading.name}: reference {reading.cycles.ref} cycles, {reading.time_us.ref} µs;
+                extension {reading.cycles.acc} cycles, {reading.time_us.acc} µs.
+                {reading.note ? ` ${reading.note}` : ""}
+              </p>
+            ))}
+            {item.encoding_warnings && item.encoding_warnings.length > 0 && (
+              <ul className="mb-3 list-disc pl-5 text-amber-700 dark:text-amber-400">
+                {item.encoding_warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            )}
+            {item.adopt?.kind === "repository" && item.adopt.url && (
+              <p>
+                Adopt: <a className="text-primary underline" href={item.adopt.url}>{item.adopt.url}</a>
+              </p>
+            )}
+            {item.adopt?.kind === "author" && item.adopt.contact && (
+              <p>Adopt: contact the author, {item.adopt.contact}.</p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

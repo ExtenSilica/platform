@@ -10,7 +10,6 @@ import {
   User,
   Plus,
   ChevronDown,
-  PackagePlus,
   Menu,
   X,
 } from "lucide-react";
@@ -21,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 const PRIMARY_NAV: Array<{ href: string; label: string; icon?: boolean }> = [
   { href: "/search", label: "Registry" },
-  { href: "/wizard", label: "Create package", icon: true },
+  { href: "/try", label: "Try" },
   { href: "/about", label: "About" },
   { href: "/founder", label: "Founder" },
   { href: "/contributing", label: "Contributing" },
@@ -94,7 +93,7 @@ export function Navbar() {
         )}
 
         <div className="hidden items-center gap-4 text-sm text-muted-foreground lg:flex">
-          {PRIMARY_NAV.map(({ href, label, icon }) => (
+          {PRIMARY_NAV.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -105,7 +104,6 @@ export function Navbar() {
                   : undefined,
               )}
             >
-              {icon ? <PackagePlus className="h-3.5 w-3.5" /> : null}
               {label}
             </Link>
           ))}
@@ -199,11 +197,10 @@ export function Navbar() {
           ) : (
             <>
               <Link
-                href="/wizard"
+                href="/contributing"
                 className="hidden h-8 items-center gap-1.5 rounded-md border border-transparent bg-riscv px-3 text-xs font-medium text-white transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-riscv-light sm:inline-flex"
               >
-                <PackagePlus className="h-3.5 w-3.5" />
-                Create package
+                Publish yours
               </Link>
               <Link
                 href="/login"

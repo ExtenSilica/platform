@@ -5,11 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import {
   RegistryPackage,
   STANDARD_STATUS_INFO,
-  STANDARD_STATUS_VALUES,
   PORT_STATUS_INFO,
-  PORT_STATUS_VALUES,
-  type StandardStatus,
-  type PortStatus,
 } from "@/lib/types";
 import { fetchPackages } from "@/lib/api";
 import {
@@ -24,7 +20,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import { RefreshCcw, WifiOff, SlidersHorizontal } from "lucide-react";
 
 export type SearchResultsProps = {
@@ -127,106 +122,10 @@ export function SearchResults({
     router.replace(`/search?${params.toString()}`);
   }
 
-  function toggleStatus(s: StandardStatus) {
-    const next = activeStatuses.includes(s)
-      ? activeStatuses.filter((x) => x !== s)
-      : [...activeStatuses, s];
-
-    const params = new URLSearchParams(searchParams.toString());
-    if (next.length) params.set("standardStatus", next.join(","));
-    else params.delete("standardStatus");
-    router.replace(`/search${params.toString() ? `?${params.toString()}` : ""}`);
-  }
-
-  function togglePortStatus(s: PortStatus) {
-    const next = activePortStatuses.includes(s)
-      ? activePortStatuses.filter((x) => x !== s)
-      : [...activePortStatuses, s];
-
-    const params = new URLSearchParams(searchParams.toString());
-    if (next.length) params.set("portStatus", next.join(","));
-    else params.delete("portStatus");
-    router.replace(`/search${params.toString() ? `?${params.toString()}` : ""}`);
-  }
-
   const structuredFilters = hasStructuredFilters(parsed);
 
   return (
     <div className="container max-w-6xl px-4 py-10">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
-          Standard:
-        </span>
-        {STANDARD_STATUS_VALUES.map((s) => {
-          const active = activeStatuses.includes(s);
-          return (
-            <button
-              key={s}
-              type="button"
-              onClick={() => toggleStatus(s)}
-              title={STANDARD_STATUS_INFO[s].description}
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                active
-                  ? "border-foreground/40 bg-foreground/10 text-foreground"
-                  : "border-border bg-background text-muted-foreground hover:bg-muted/40",
-              )}
-            >
-              {STANDARD_STATUS_INFO[s].label}
-            </button>
-          );
-        })}
-        {activeStatuses.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              const params = new URLSearchParams(searchParams.toString());
-              params.delete("standardStatus");
-              router.replace(`/search${params.toString() ? `?${params.toString()}` : ""}`);
-            }}
-            className="ml-1 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
-          >
-            clear
-          </button>
-        )}
-      </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
-          Provenance:
-        </span>
-        {PORT_STATUS_VALUES.map((s) => {
-          const active = activePortStatuses.includes(s);
-          return (
-            <button
-              key={s}
-              type="button"
-              onClick={() => togglePortStatus(s)}
-              title={PORT_STATUS_INFO[s].description}
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                active
-                  ? "border-foreground/40 bg-foreground/10 text-foreground"
-                  : "border-border bg-background text-muted-foreground hover:bg-muted/40",
-              )}
-            >
-              {PORT_STATUS_INFO[s].short}
-            </button>
-          );
-        })}
-        {activePortStatuses.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              const params = new URLSearchParams(searchParams.toString());
-              params.delete("portStatus");
-              router.replace(`/search${params.toString() ? `?${params.toString()}` : ""}`);
-            }}
-            className="ml-1 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
-          >
-            clear
-          </button>
-        )}
-      </div>
       <form
         key={spKey}
         onSubmit={handleSubmit}
@@ -255,7 +154,7 @@ export function SearchResults({
             <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
             Filters &amp; sort
             <span className="ml-auto text-xs font-normal text-muted-foreground group-open:hidden">
-              Author, organization, and downloads
+              Author and organization
             </span>
           </summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -295,7 +194,6 @@ export function SearchResults({
                   className="flex h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="created">Date published</option>
-                  <option value="downloads">Total downloads</option>
                 </select>
                 <select
                   name="order"

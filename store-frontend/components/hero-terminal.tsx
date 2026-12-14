@@ -36,18 +36,12 @@ type TypingState = {
   setup?: boolean;
 };
 
+// Published principal reading for xphasor (publication 4518b7a979b5491d).
 const FINAL_LINES: TerminalLine[] = [
-  { kind: "command", text: "xsil search rvx-demo" },
-  { kind: "output", text: "    Found 1 extension" },
-  { kind: "success", text: "    rvx-demo  1.2.0  Minimal runnable RISC-V package" },
-  { kind: "divider" },
-  { kind: "command", text: "xsil info rvx-demo" },
-  { kind: "output", text: "    latest: 1.2.0  format: .xsil" },
-  { kind: "success", text: "    provenance, ISA metadata, artifacts, versions" },
-  { kind: "divider" },
-  { kind: "command", text: "xsil install rvx-demo" },
-  { kind: "output", text: "    Downloaded rvx-demo-1.2.0.xsil" },
-  { kind: "success", text: "    SHA-256 verified and cached locally" },
+  { kind: "command", text: "xsil try --extension xphasor prog.c" },
+  { kind: "output", text: "    reference 350489 cycles, 4305.861 µs" },
+  { kind: "output", text: "    extension 70736 cycles, 886.088 µs" },
+  { kind: "success", text: "    https://extensilica.com/package/xphasor" },
 ];
 
 function usePrefersReducedMotion() {
@@ -172,32 +166,14 @@ export function HeroTerminal() {
       await sleep(SCENE_PAUSE_MS, signal);
     };
 
-    const appendDivider = async () => {
-      setLines((prev) => [...prev, { kind: "divider" }]);
-      await sleep(Math.round(SCENE_PAUSE_MS * 0.6), signal);
-    };
-
     setLines([]);
     setTyping(null);
 
-    await typeCommand("xsil search rvx-demo");
+    await typeCommand("xsil try --extension xphasor prog.c");
     await appendOutputs([
-      { kind: "output", text: "    Found 1 extension" },
-      { kind: "success", text: "    rvx-demo  1.2.0  Minimal runnable RISC-V package" },
-    ]);
-    await appendDivider();
-
-    await typeCommand("xsil info rvx-demo");
-    await appendOutputs([
-      { kind: "output", text: "    latest: 1.2.0  format: .xsil" },
-      { kind: "success", text: "    provenance, ISA metadata, artifacts, versions" },
-    ]);
-    await appendDivider();
-
-    await typeCommand("xsil install rvx-demo");
-    await appendOutputs([
-      { kind: "output", text: "    Downloaded rvx-demo-1.2.0.xsil" },
-      { kind: "success", text: "    SHA-256 verified and cached locally" },
+      { kind: "output", text: "    reference 350489 cycles, 4305.861 µs" },
+      { kind: "output", text: "    extension 70736 cycles, 886.088 µs" },
+      { kind: "success", text: "    https://extensilica.com/package/xphasor" },
     ]);
 
     await sleep(LOOP_PAUSE_MS, signal);
@@ -242,7 +218,7 @@ export function HeroTerminal() {
     <div
       ref={rootRef}
       className="relative"
-      aria-label="Animated terminal demo: install xsil, search for rvx-demo, inspect it, and install it"
+      aria-label="Animated terminal demo: xsil try measures cycles and time for xphasor"
     >
       <div
         className="pointer-events-none absolute -inset-1 rounded-lg opacity-70 blur-md sm:-inset-1.5"

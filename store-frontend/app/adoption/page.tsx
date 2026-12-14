@@ -9,13 +9,13 @@ import {
 } from "@/lib/package-display";
 
 export const metadata: Metadata = {
-  title: "Adoption — ExtenSilica",
+  title: "Adoption",
   description:
-    "Public registry adoption metrics: package page views, downloads, and trending packages.",
+    "Public page views of the extensions measured on the server.",
 };
 
 const EARLY_ADOPTION_NOTE =
-  "The registry opened publicly in May 2026. Totals are still early — metrics will become more meaningful as community usage grows.";
+  "Page views count loads of a public extension page. Experiment totals are not published here.";
 
 function fmtNum(n: number) {
   return n.toLocaleString();
@@ -46,28 +46,18 @@ export default async function AdoptionPage() {
   return (
     <InfoPage
       title="Adoption"
-      subtitle="Transparent registry usage for stewards, contributors, and foundation discussions."
-      updated="May 2026"
+      subtitle="Public page views of the measured extensions."
+      updated="13 December 2026"
       note={EARLY_ADOPTION_NOTE}
       current="/adoption"
     >
       <div className="space-y-10">
         <InfoSection id="about" title="What we measure">
           <p>
-            These metrics support <InfoStrong>adoption conversations</InfoStrong> with
-            the community and future neutral stewards. They are not billing or
-            marketplace data.
+            <InfoStrong>Page views</InfoStrong> count a load of a public extension
+            page. They are not a count of experiments, and they are not a billing
+            signal. A public experiment count is not on this page.
           </p>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-            <li>
-              <InfoStrong>Page views</InfoStrong> — counted when someone loads a public
-              package page (daily buckets per package).
-            </li>
-            <li>
-              <InfoStrong>Downloads</InfoStrong> — counted when a version artifact is
-              downloaded from the registry.
-            </li>
-          </ul>
         </InfoSection>
 
         {!stats ? (
@@ -93,10 +83,6 @@ export default async function AdoptionPage() {
                   label={`Page views (${stats.days}d)`}
                   value={fmtNum(viewsWindow)}
                 />
-                <StatCard
-                  label={`Downloads (${stats.days}d)`}
-                  value={fmtNum(stats.downloads.windowTotal)}
-                />
               </div>
               {showSeparateViewWindows ? (
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -116,14 +102,6 @@ export default async function AdoptionPage() {
               <AdoptionDailyChart
                 history={stats.views.daily}
                 unitLabel="views"
-              />
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-lg font-semibold">Daily downloads</h2>
-              <AdoptionDailyChart
-                history={stats.downloads.daily}
-                unitLabel="downloads"
               />
             </section>
 

@@ -1011,7 +1011,7 @@ export default function PlatformAdminPage() {
               <form className="grid gap-4 md:grid-cols-2" onSubmit={handleCreatePackage}>
                 <div className="space-y-2">
                   <Label>Slug</Label>
-                  <Input value={pkgSlug} onChange={(e) => setPkgSlug(e.target.value)} placeholder="rvx-demo or @org/name" className="font-mono" />
+                  <Input value={pkgSlug} onChange={(e) => setPkgSlug(e.target.value)} placeholder="xphasor or @org/name" className="font-mono" />
                 </div>
                 <div className="space-y-2">
                   <Label>Name</Label>
@@ -1147,7 +1147,7 @@ export default function PlatformAdminPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Keywords (CSV)</Label>
-                    <Input className="font-mono" value={editPkgKeywords} onChange={(e) => setEditPkgKeywords(e.target.value)} placeholder="demo,spike,rv64gc" />
+                    <Input className="font-mono" value={editPkgKeywords} onChange={(e) => setEditPkgKeywords(e.target.value)} placeholder="cfu, crc, neorv32" />
                   </div>
                   <div className="space-y-2 md:col-span-2">
                     <Label>Description</Label>
@@ -1177,9 +1177,8 @@ export default function PlatformAdminPage() {
                       ))}
                     </select>
                     <p className="text-xs text-muted-foreground">
-                      Server-set provenance. Use <code>official</code> only after identity / domain verification.
-                      Approving an ownership request automatically promotes <code>seeded</code> /{" "}
-                      <code>community_port</code> → <code>claimed</code>.
+                      Server-set provenance. Use <code>official</code> only after identity verification.
+                      An approved ownership request marks the package claimed.
                     </p>
                   </div>
                   {editPkgPortStatus === "official" && (
@@ -1607,7 +1606,7 @@ export default function PlatformAdminPage() {
                     id="cit-slug"
                     value={citPackageSlug}
                     onChange={(e) => setCitPackageSlug(e.target.value)}
-                    placeholder="rvx-demo or @scope/pkg"
+                    placeholder="xphasor or @scope/pkg"
                   />
                 </div>
                 <div className="sm:col-span-2">

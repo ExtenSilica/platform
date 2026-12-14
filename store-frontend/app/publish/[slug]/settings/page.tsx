@@ -184,9 +184,8 @@ export default function PackageSettingsPage() {
       <Alert className="mb-6 border-muted bg-muted/30">
         <AlertCircle className="h-4 w-4 text-muted-foreground" />
         <AlertDescription className="text-muted-foreground">
-          New versions accept any supported{" "}
-          <code className="mx-1 rounded bg-muted px-1 py-0.5 font-mono text-xs">resolution.mode</code>.
-          Resolved tool lines can be checked against registry artifacts before publish; that check is optional and does not block bundled or host-dependent packages.
+          The server measures with its pinned toolchain. A package is listed only
+          if the gate passes.
         </AlertDescription>
       </Alert>
 

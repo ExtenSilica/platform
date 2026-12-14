@@ -103,12 +103,8 @@ export default function CreatePackagePage() {
       <Alert className="mb-6 border-muted bg-muted/30">
         <AlertCircle className="h-4 w-4 text-muted-foreground" />
         <AlertDescription className="text-muted-foreground">
-          You can publish versions with any supported{" "}
-          <code className="mx-1 rounded bg-muted px-1 py-0.5 font-mono text-xs">resolution.mode</code>{" "}
-          (<code className="font-mono text-xs">bundled</code>,{" "}
-          <code className="font-mono text-xs">resolved</code>,{" "}
-          <code className="font-mono text-xs">host-dependent</code>). The publish flow may offer an optional registry
-          artifact check for resolved tool dependencies.
+          The server measures with its pinned toolchain. A package is listed only
+          if the gate passes.
         </AlertDescription>
       </Alert>
 
@@ -161,7 +157,7 @@ export default function CreatePackagePage() {
             >
               <Input
                 id="description"
-                placeholder="A reproducible RISC-V vector extension for Spike"
+                placeholder="CRC instructions for the NEORV32 custom function unit"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 required
@@ -211,7 +207,7 @@ export default function CreatePackagePage() {
             <Field
               label="Keywords"
               htmlFor="keywords"
-              hint="Comma-separated. e.g. risc-v, rvv, vector, spike"
+              hint="Comma-separated. e.g. cfu, crc, neorv32"
             >
               <Input
                 id="keywords"
@@ -329,7 +325,7 @@ export default function CreatePackagePage() {
               )}
             </div>
             <div className="rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground">
-              xsil install {slug || "package-name"}
+              xsil publish
             </div>
           </div>
         </aside>

@@ -7,14 +7,10 @@ import {
   fetchPackage,
   fetchPackageConflicts,
   fetchPackages,
-  fetchPackageReviews,
-  fetchPackageStats,
   fetchPackageCitation,
 } from "@/lib/api";
 import type {
   RegistryVersion,
-  Review,
-  PackageStats,
   ExtensionConflict,
 } from "@/lib/types";
 import {
@@ -24,9 +20,8 @@ import {
 } from "@/lib/xsil-parser";
 import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
-import { StarRating } from "@/components/star-rating";
-import { ReviewsSection } from "@/components/reviews-section";
 import { ClaimOwnershipCard } from "@/components/claim-ownership-card";
+import { CheckedOnServer, loadPublications, measuredIsa } from "@/components/checked-on-server";
 import { StandardStatusBadge } from "@/components/standard-status-badge";
 import { PortStatusBadge } from "@/components/port-status-badge";
 import { PORT_STATUS_INFO, isRealConflict } from "@/lib/types";
@@ -105,15 +100,15 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const pkg = await fetchPackage(params.slug).catch(() => null);
-  if (!pkg) return { title: "Not found — ExtenSilica" };
+  if (!pkg) return { title: "Not found" };
   if (pkg.recordKind === "port_artifact") {
     return {
-      title: "Archived artifact — ExtenSilica",
+      title: "Archived artifact",
       robots: { index: false, follow: false },
     };
   }
   return {
-    title: `${pkg.name} — ExtenSilica`,
+    title: pkg.name,
     description: pkg.description || pkg.shortDescription || undefined,
   };
 }
@@ -161,6 +156,36 @@ function SideCard({
   );
 }
 
+const PLATFORM_TOOLCHAIN =
+  "xpack-riscv-none-elf-gcc 15.2.0-1 · Verilator 5.055 · GHDL 6.1.0 · Yosys 0.71 · nextpnr 0.11 · ECP5-45k";
+
+const PUBLISHED_DOIS: Record<string, { code: string; paper: string }> = {
+  xphasor: { code: "10.5281/zenodo.25167803", paper: "10.5281/zenodo.25168373" },
+  xphasorh: { code: "10.5281/zenodo.25167805", paper: "10.5281/zenodo.25169453" },
+  xsatlink: { code: "10.5281/zenodo.25167807", paper: "10.5281/zenodo.25169491" },
+  xcrcind: { code: "10.5281/zenodo.25167797", paper: "10.5281/zenodo.25169518" },
+};
+
+function citeWithDois(
+  cff: string,
+  bibtex: string,
+  dois: { code: string; paper: string } | undefined,
+) {
+  if (!dois) return { cff, bibtex };
+  let nextCff = cff.trimEnd();
+  if (!nextCff.includes(dois.code)) {
+    nextCff += `\n  - type: doi\n    value: ${dois.code}\n    description: software\n  - type: doi\n    value: ${dois.paper}\n    description: preprint\n`;
+  }
+  let nextBib = bibtex.trimEnd();
+  if (!nextBib.includes(dois.code)) {
+    nextBib = nextBib.replace(
+      /\n}\s*$/,
+      `\n  doi = {${dois.code}},\n  note = {Preprint ${dois.paper}},\n}\n`,
+    );
+  }
+  return { cff: nextCff, bibtex: nextBib };
+}
+
 /* ─── Page ─────────────────────────────────────────────────────────────────── */
 
 export default async function PackagePage({
@@ -181,11 +206,11 @@ export default async function PackagePage({
     notFound();
   }
 
-  const [reviews, stats, citation] = await Promise.all([
-    fetchPackageReviews(params.slug).catch((): Review[] => []),
-    fetchPackageStats(params.slug).catch((): PackageStats | null => null),
+  const [citation, publications] = await Promise.all([
     fetchPackageCitation(params.slug).catch(() => null),
+    loadPublications(params.slug),
   ]);
+  const measured = measuredIsa(publications);
 
   const conflictsResponse = await fetchPackageConflicts(pkg.id).catch(() => null);
   const conflicts = conflictsResponse?.conflicts ?? [];
@@ -245,22 +270,20 @@ export default async function PackagePage({
   const evidenceRows = parseRegistryEvidence(latest?.evidence ?? null);
   const declaredTargets = targetsDisplayFromJson(latest?.targets);
   const toolchainLabel = toolchainToString(latest?.toolchain ?? "");
-  const capabilities = parseStringArray(latest?.capabilities);
+  const capabilities = parseStringArray(latest?.capabilities).filter(
+    (item) => !/host-dependent|spike|qemu|toolchain:\s*external/i.test(item),
+  );
   const dependencies = prettyJson(latest?.dependencies);
 
   const readme = pkg.longDescription || pkg.description || "";
-  const installCmd = `xsil install ${pkg.slug}`;
-
-  const allTimeDl  = stats?.allTime   ?? pkg.totalDownloads;
-  const last7Dl    = stats?.last7Days  ?? pkg.weeklyDownloads;
-  const last30Dl   = stats?.last30Days ?? null;
-
-  const reviewCount = pkg.reviewCount ?? reviews.length;
-  const avgRating = pkg.averageRating ?? (
-    reviews.length
-      ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-      : null
-  );
+  const maintainerName =
+    pkg.org?.displayName
+    || (pkg.author?.toLowerCase() === "extensilica" ? "ExtenSilica" : pkg.author);
+  const maintainerHref = pkg.org ? `/orgs/${pkg.org.slug}` : `/users/${pkg.author}`;
+  const dois = PUBLISHED_DOIS[pkg.slug];
+  const cited = citation
+    ? citeWithDois(citation.cff, citation.bibtex, dois)
+    : null;
 
   const NAV: { id: string; label: string }[] = [
     { id: "metadata", label: "Package metadata" },
@@ -271,8 +294,6 @@ export default async function PackagePage({
   NAV.push(
     { id: "readme", label: "README" },
     { id: "versions", label: "Versions" },
-    { id: "downloads", label: "Downloads" },
-    { id: "reviews", label: `Reviews${reviewCount ? ` (${reviewCount})` : ""}` },
   );
 
   return (
@@ -332,10 +353,10 @@ export default async function PackagePage({
               <User className="h-3.5 w-3.5 shrink-0" />
               by{" "}
               <Link
-                href={`/users/${pkg.author}`}
+                href={maintainerHref}
                 className="font-medium text-foreground hover:underline"
               >
-                {pkg.author}
+                {maintainerName}
               </Link>
             </p>
           )}
@@ -418,23 +439,8 @@ export default async function PackagePage({
           )}
 
           <p className="mb-4 text-sm text-muted-foreground">
-            This versioned archive records the Extension&apos;s encoding, dependencies,
-            provenance, documentation, and any simulator, toolchain, RTL, test, or
-            hardware support declared by its maintainer.
+            A custom extension. The server checks the RTL and measures cycles, time and area.
           </p>
-
-          {/* Average rating */}
-          {avgRating !== null && reviewCount > 0 && (
-            <div className="mb-4 flex items-center gap-2">
-              <StarRating rating={avgRating} size="sm" />
-              <span className="text-sm font-semibold">
-                {avgRating.toFixed(1)}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                ({reviewCount} review{reviewCount !== 1 ? "s" : ""})
-              </span>
-            </div>
-          )}
 
           {/* Keywords */}
           {keywords.length > 0 && (
@@ -479,13 +485,24 @@ export default async function PackagePage({
           <aside className="order-2 w-full shrink-0 space-y-4 lg:order-1 lg:w-72">
 
             {/* Package artifact */}
-            <SideCard title="Install package">
-              <div className="flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 font-mono text-sm">
-                <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                  {installCmd}
-                </span>
-                <CopyButton text={installCmd} />
-              </div>
+            <SideCard title="Try">
+              <Link
+                href={`/try?extension=${encodeURIComponent(pkg.slug)}`}
+                className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                Try this extension
+              </Link>
+              {pkg.repositoryUrl && (
+                <a
+                  href={pkg.repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <GitBranch className="h-3.5 w-3.5 shrink-0" />
+                  Repository
+                </a>
+              )}
             </SideCard>
 
             {/* Extension metadata */}
@@ -538,11 +555,11 @@ export default async function PackagePage({
                     }
                   />
                 )}
-                {latest?.isa && (
+                {(measured || latest?.isa) && (
                   <Row
                     icon={<Cpu className="h-3.5 w-3.5" />}
                     label="ISA"
-                    value={<code className="font-mono">{latest.isa}</code>}
+                    value={<code className="font-mono">{measured || latest?.isa}</code>}
                   />
                 )}
                 {pkg.license && (
@@ -555,22 +572,31 @@ export default async function PackagePage({
               </div>
             </SideCard>
 
-            {citation && (
+            {cited && (
               <SideCard title="Cite">
                 <p className="mb-3 text-xs text-muted-foreground">
-                  CFF and BibTeX for papers and Zenodo (v
-                  <code className="font-mono">{citation.version}</code>).
+                  CFF and BibTeX for the software and the preprint (v
+                  <code className="font-mono">{citation?.version}</code>).
                 </p>
-                {citation.doi && (
+                {dois && (
                   <p className="mb-3 text-xs">
                     <span className="text-muted-foreground">DOI </span>
                     <a
-                      href={`https://doi.org/${citation.doi}`}
+                      href={`https://doi.org/${dois.code}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-mono text-foreground hover:underline"
                     >
-                      {citation.doi}
+                      {dois.code}
+                    </a>
+                    <span className="text-muted-foreground"> · Paper </span>
+                    <a
+                      href={`https://doi.org/${dois.paper}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-foreground hover:underline"
+                    >
+                      {dois.paper}
                     </a>
                   </p>
                 )}
@@ -580,10 +606,10 @@ export default async function PackagePage({
                       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                         CFF
                       </p>
-                      <CopyButton text={citation.cff} />
+                      <CopyButton text={cited.cff} />
                     </div>
                     <pre className="max-h-32 overflow-auto rounded-md border bg-muted/30 p-2 text-[10px] leading-snug text-muted-foreground">
-                      {citation.cff.trimEnd()}
+                      {cited.cff.trimEnd()}
                     </pre>
                   </div>
                   <div>
@@ -591,42 +617,24 @@ export default async function PackagePage({
                       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                         BibTeX
                       </p>
-                      <CopyButton text={citation.bibtex} />
+                      <CopyButton text={cited.bibtex} />
                     </div>
-                    <pre className="max-h-24 overflow-auto rounded-md border bg-muted/30 p-2 text-[10px] leading-snug text-muted-foreground">
-                      {citation.bibtex.trimEnd()}
+                    <pre className="max-h-32 overflow-auto rounded-md border bg-muted/30 p-2 text-[10px] leading-snug text-muted-foreground">
+                      {cited.bibtex.trimEnd()}
                     </pre>
                   </div>
                 </div>
               </SideCard>
             )}
 
-            {/* Downloads quick view */}
-            <SideCard title="Downloads">
-              <div className="grid grid-cols-2 gap-3">
-                <StatBox label="7 days"  value={fmtNum(last7Dl)} />
-                {last30Dl !== null ? (
-                  <StatBox label="30 days"  value={fmtNum(last30Dl)} />
-                ) : (
-                  <StatBox label="All time" value={fmtNum(allTimeDl)} />
-                )}
-              </div>
-            </SideCard>
-
-            {/* Maintainers */}
-            {pkg.author && (
-              <SideCard title="Maintainers">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full border bg-muted text-[10px] font-bold uppercase text-muted-foreground">
-                    {pkg.author.charAt(0)}
-                  </div>
-                  <Link
-                    href={`/users/${pkg.author}`}
-                    className="text-sm font-medium hover:underline"
-                  >
-                    {pkg.author}
-                  </Link>
-                </div>
+            {maintainerName && (
+              <SideCard title="Maintainer">
+                <Link
+                  href={maintainerHref}
+                  className="text-sm font-medium hover:underline"
+                >
+                  {maintainerName}
+                </Link>
               </SideCard>
             )}
 
@@ -670,14 +678,16 @@ export default async function PackagePage({
           {/* ══ Main content ══════════════════════════════════════════════ */}
           <main className="order-1 min-w-0 flex-1 space-y-0 lg:order-2">
 
+            <CheckedOnServer slug={pkg.slug} />
+
             <Section id="metadata" title="Package metadata" icon={Package}>
               <p className="mb-5 max-w-2xl text-sm text-muted-foreground">
-                Metadata is published by the package maintainer. Inspect the archive,
-                upstream sources, and checksums before depending on declared support.
+                The measured ISA and the toolchain are the server&apos;s. The checksums
+                are the published archive.
               </p>
               <dl className="divide-y overflow-hidden rounded-lg border bg-background text-sm">
-                <MetadataRow label="Required ISA">
-                  {latest?.isa ? <code className="font-mono">{latest.isa}</code> : "Not declared"}
+                <MetadataRow label="Measured ISA">
+                  {measured ? <code className="font-mono">{measured}</code> : "Not measured"}
                 </MetadataRow>
                 <MetadataRow label="Declared support">
                   {declaredTargets.badges.length > 0 ? (
@@ -691,7 +701,10 @@ export default async function PackagePage({
                   ) : "Not declared"}
                 </MetadataRow>
                 <MetadataRow label="Toolchain">
-                  {toolchainLabel || "Not declared"}
+                  {PLATFORM_TOOLCHAIN}
+                  {toolchainLabel && !/riscv64-unknown-elf|13\.2\.0|host-dependent/i.test(toolchainLabel) ? (
+                    <span className="mt-1 block text-xs text-muted-foreground">{toolchainLabel}</span>
+                  ) : null}
                 </MetadataRow>
                 <MetadataRow label="Capabilities">
                   {capabilities.length > 0 ? (
@@ -704,8 +717,8 @@ export default async function PackagePage({
                     </div>
                   ) : "Not declared"}
                 </MetadataRow>
-                <MetadataRow label="Resolution">
-                  {latest?.resolutionMode || "Not declared"}
+                <MetadataRow label="Reproducibility">
+                  Pinned on the server. The toolchain above is the one that measured this package.
                 </MetadataRow>
                 <MetadataRow label="Archive checksum">
                   {latest?.checksum ? (
@@ -800,7 +813,6 @@ export default async function PackagePage({
                         <th className="px-4 py-3 font-medium">Version</th>
                         <th className="px-4 py-3 font-medium">Published</th>
                         <th className="px-4 py-3 font-medium hidden sm:table-cell">Size</th>
-                        <th className="px-4 py-3 font-medium hidden md:table-cell">Downloads</th>
                         <th className="px-4 py-3 font-medium">Status</th>
                       </tr>
                     </thead>
@@ -808,7 +820,6 @@ export default async function PackagePage({
                       {pkg.versions.map((v, i) => {
                         const isLatest = v.version === pkg.latestVersion;
                         const changelogLine = v.changelog?.split("\n")[0]?.trim();
-                        const installCmd = `xsil install ${pkg.slug}@${v.version}`;
                         return (
                           <tr
                             key={v.id}
@@ -836,21 +847,12 @@ export default async function PackagePage({
                                   {changelogLine}
                                 </p>
                               )}
-                              <div className="mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                                  {installCmd}
-                                </code>
-                                <CopyButton text={installCmd} />
-                              </div>
                             </td>
                             <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
                               {fmtShort(v.publishedAt)}
                             </td>
                             <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell whitespace-nowrap">
                               {v.size ? fmtBytes(v.size) : "—"}
-                            </td>
-                            <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                              {fmtNum(v.downloadCount)}
                             </td>
                             <td className="px-4 py-3">
                               {v.isYanked ? (
@@ -876,47 +878,6 @@ export default async function PackagePage({
                 <p className="text-sm text-muted-foreground">No versions published yet.</p>
               )}
             </Section>
-
-            {/* ── Downloads ── */}
-            <Section id="downloads" title="Downloads" icon={BarChart2}>
-              <div className="space-y-6">
-                {/* Stat cards */}
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  <BigStat label="Last 7 days"  value={fmtNum(last7Dl)} />
-                  {last30Dl !== null && (
-                    <BigStat label="Last 30 days" value={fmtNum(last30Dl)} />
-                  )}
-                  <BigStat label="All time" value={fmtNum(allTimeDl)} />
-                </div>
-
-                {/* 30-day daily chart */}
-                {stats?.dailyHistory && stats.dailyHistory.length > 0 && (
-                  <div>
-                    <h3 className="mb-3 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                      Daily downloads — last 30 days
-                    </h3>
-                    <DailyChart history={stats.dailyHistory} />
-                  </div>
-                )}
-
-                {/* Per-version breakdown from stats or version download counters */}
-                {(stats?.byVersion?.length || pkg.versions.length > 0) && (
-                  <div>
-                    <h3 className="mb-3 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                      By version
-                    </h3>
-                    <VersionBreakdown
-                      versions={pkg.versions}
-                      byVersion={stats?.byVersion ?? null}
-                      allTime={allTimeDl}
-                    />
-                  </div>
-                )}
-              </div>
-            </Section>
-
-            {/* ── Reviews (interactive client component) ── */}
-            <ReviewsSection slug={params.slug} initialReviews={reviews} />
           </main>
         </div>
       </div>

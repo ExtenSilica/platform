@@ -298,7 +298,7 @@ export function RequestImplementationCard({
               id="impl-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Port this extension to Spike with reproducible tests"
+              placeholder="e.g. RTL for the NEORV32 custom function unit"
               maxLength={IMPLEMENTATION_TITLE_MAX}
               className="text-sm"
             />

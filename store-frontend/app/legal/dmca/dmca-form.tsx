@@ -102,7 +102,7 @@ export default function DmcaForm() {
         <legend className="text-sm font-semibold text-foreground">Infringing content</legend>
         <div className="space-y-1.5">
           <Label htmlFor="packageSlug">Package name <span className="text-destructive">*</span></Label>
-          <Input id="packageSlug" placeholder="e.g. rvx-demo or @org/pkgname" value={fields.packageSlug} onChange={set("packageSlug")} required />
+          <Input id="packageSlug" placeholder="e.g. xphasor or @org/pkgname" value={fields.packageSlug} onChange={set("packageSlug")} required />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="infringingUrl">URL of infringing content <span className="text-destructive">*</span></Label>

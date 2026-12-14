@@ -43,46 +43,21 @@ export default function DmcaPage() {
           </Ul>
         </Section>
 
-        <Section id="seeded-packages" title="If You Are the Upstream Maintainer of a Seeded Package">
+        <Section id="authorship" title="If the package is under the wrong account">
           <p>
-            ExtenSilica auto-publishes a subset of packages using a designated
-            catalog-seed bot account, sourcing metadata and content from public
-            upstream repositories. These packages are badged{" "}
-            <Strong>&ldquo;Seeded&rdquo;</Strong> on the package page so visitors
-            can see they have not (yet) been blessed by the upstream maintainer.
-            See{" "}
-            <a href="/legal/terms#catalog-labels" className="text-primary underline">
-              Terms § 3 — Catalog Labels and Catalog-Seeded Packages
-            </a>{" "}
-            for the full description.
+            A listed package is one the server measured. If you are the author
+            and the package is under another account, the usual path is the{" "}
+            <Strong>Request authorship</Strong> flow on the package page, described
+            in the{" "}
+            <a href="/legal/terms#ownership-claims" className="text-primary underline">
+              Terms
+            </a>
+            . A takedown notice remains available when the work is not yours to
+            publish.
           </p>
           <p>
-            If you are the upstream maintainer of such an extension and you want
-            it taken down or moved under your control, the fastest path is{" "}
-            <Strong>usually not</Strong> a DMCA notice. Instead, go to the
-            package page and use the{" "}
-            <Strong>&ldquo;Request authorship&rdquo;</Strong> flow:
-          </p>
-          <Ul>
-            <li>
-              You become the owner of the package. Its <Strong>portStatus</Strong>{" "}
-              flips to <Strong>&ldquo;Claimed&rdquo;</Strong> automatically.
-            </li>
-            <li>
-              You can immediately yank versions, edit metadata, publish updates,
-              or — if you prefer — ask us to delete the package entirely.
-            </li>
-            <li>
-              You keep the original install history and identifiers, which is
-              important if anyone is already depending on the package.
-            </li>
-          </Ul>
-          <p>
-            A DMCA notice is still appropriate when the package contains content
-            you did <Strong>not</Strong> publish openly upstream (private source,
-            proprietary binaries, etc.), when our seed agent misattributed
-            authorship, or when claim-by-request is not workable for any reason.
-            In those cases please use the form at the bottom of this page.
+            A takedown notice is the path when the package contains work that is
+            not yours. Use the form at the bottom of this page.
           </p>
         </Section>
 

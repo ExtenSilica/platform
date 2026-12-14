@@ -95,7 +95,7 @@ const TYPE_STYLES: Record<
     label: "Shared custom space",
     conflict: false,
     description:
-      "Both declare the same custom-N opcode. RISC-V has no per-vendor custom allocation, so co-occupancy is expected. Not a conflict — composing both needs opcode remapping or selective enable.",
+      "Both declare the same custom-N opcode. RISC-V does not reserve that space for one implementer, so two extensions can share it. Not a conflict — composing both needs opcode remapping or selective enable.",
   },
   CUSTOM_SPACE: {
     // legacy alias for SHARED_CUSTOM_SPACE (older cached payloads)

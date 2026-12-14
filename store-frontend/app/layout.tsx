@@ -14,11 +14,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "ExtenSilica — The registry for RISC-V ISA extensions",
+    default: "ExtenSilica — Test RISC-V custom extensions on your own code",
     template: "%s — ExtenSilica",
   },
   description:
-    "Discover, package, and share RISC-V ISA extensions using the open .xsil format.",
+    "Pick an extension, send your C, get cycles, time and area measured on real RTL.",
   icons: {
     icon: [
       { url: "/logo.svg", type: "image/svg+xml" },

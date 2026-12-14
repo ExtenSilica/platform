@@ -147,11 +147,6 @@ export function PortsMatrix({
                           </td>
                           <td className="max-w-[280px] px-4 py-3 text-xs text-muted-foreground">
                             {port?.testSummary ?? (port ? "Evidence declared for this support record" : "No reproducible evidence yet")}
-                            {port?.artifact && (
-                              <code className="mt-1 block break-all text-[10px] text-foreground">
-                                xsil install {port.artifact.slug}
-                              </code>
-                            )}
                             {port?.evidenceUrl && (
                               <a
                                 href={port.evidenceUrl}

@@ -1,38 +1,38 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, Package, Search, Upload } from "lucide-react";
+import { Cpu, FileCode, GitBranch, SquareTerminal, Timer } from "lucide-react";
 
 const STEPS = [
   {
-    icon: Search,
-    label: "Discover",
-    detail: "Search standards, vendor extensions, and experimental work in one catalog",
-    code: "xsil search <query>",
+    icon: Cpu,
+    label: "Choose the extension",
+    detail: "Pick a custom extension whose RTL already runs on the server",
+    code: "xphasor",
   },
   {
-    icon: BookOpen,
-    label: "Inspect",
-    detail: "Review provenance, ISA metadata, documentation, versions, and artifacts",
-    code: "xsil info <extension>",
+    icon: FileCode,
+    label: "Send your C",
+    detail: "The program is your source. The server compiles it with the pinned toolchain",
+    code: "prog.c",
   },
   {
-    icon: Package,
-    label: "Package",
-    detail: "Capture an extension and its available technical context in the open format",
-    code: "manifest.json + artifacts",
+    icon: SquareTerminal,
+    label: "The server runs it on RTL",
+    detail: "NEORV32, the CFU, and Verilator. The same SoC, with no cache",
+    code: "xsil try",
   },
   {
-    icon: Upload,
-    label: "Publish",
-    detail: "Release an immutable, checksummed version under a canonical registry name",
-    code: "xsil publish",
+    icon: Timer,
+    label: "Cycles, time and area",
+    detail: "Cycles from the run, time from the median Fmax, area from the ECP5",
+    code: "cycles · µs · LUT4",
   },
   {
-    icon: Download,
-    label: "Reuse",
-    detail: "Install the preserved package and carry its context into new work",
-    code: "xsil install <extension>",
+    icon: GitBranch,
+    label: "Adopt",
+    detail: "The repository and the license say how to take the extension",
+    code: "repository · license",
   },
 ];
 
@@ -97,11 +97,11 @@ export function HowItWorks() {
     >
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-riscv/20 bg-riscv/[0.07] px-3 py-1 text-xs font-medium text-riscv">
-          The .xsil workflow
+          On your own code
         </div>
-        <h2 className="text-2xl font-bold sm:text-3xl">From discovery to a reusable package</h2>
+        <h2 className="text-2xl font-bold sm:text-3xl">From your C to a measurement</h2>
         <p className="mt-2 text-muted-foreground">
-          ExtenSilica keeps extension metadata, releases, and available artifacts together.
+          The server runs the extension on real RTL and reports cycles, time and area.
         </p>
       </div>
 
