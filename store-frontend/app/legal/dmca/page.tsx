@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Section, Ul, Strong } from "@/components/legal-page";
+import { LegalPage, Section, Ul, C, Strong } from "@/components/legal-page";
 import { LEGAL_EMAIL } from "@/lib/site-contact";
 import DmcaForm from "./dmca-form";
 
@@ -14,17 +14,19 @@ export default function DmcaPage() {
     <LegalPage
       title="DMCA / Takedown Request"
       subtitle="If you believe content published on ExtenSilica infringes your intellectual property rights, use this page to submit a formal takedown request."
-      updated="May 9, 2026"
+      updated="December 14, 2026"
       current="/legal/dmca"
     >
       <div className="space-y-10">
 
         <Section id="overview" title="Overview">
           <p>
-            ExtenSilica respects intellectual property rights and complies with the
-            Digital Millennium Copyright Act (<Strong>DMCA</Strong>) and equivalent
-            laws in other jurisdictions. We will respond promptly to valid takedown
-            requests.
+            ExtenSilica respects intellectual property rights and responds to
+            notices under the Digital Millennium Copyright Act (<Strong>DMCA</Strong>)
+            and under the Marco Civil da Internet (Lei nº 12.965/2014). We will
+            respond promptly to a valid takedown request. [Counsel review: confirm
+            how the DMCA notice and Lei nº 12.965/2014 sit together before
+            publication.]
           </p>
           <p>
             Before submitting, please confirm that:
@@ -70,13 +72,17 @@ export default function DmcaPage() {
               <Strong>Acknowledge</Strong> receipt as soon as reasonably possible.
             </li>
             <li>
-              <Strong>Notify</Strong> the package author of the claim and give them
-              an opportunity to respond or remove the content.
+              <Strong>Notify</Strong> the package author, or the account that ran
+              the experiment, and give them an opportunity to respond.
             </li>
             <li>
-              <Strong>Act</Strong> within a reasonable timeframe — typically by yanking
-              the affected version(s) or removing the package. Complete deletion of
-              artifacts is reserved for confirmed illegal content or court orders.
+              <Strong>Act</Strong> within a reasonable timeframe. For a package,
+              that is typically yanking the affected version or removing the
+              package. For a public experiment, that is withdrawing it from public
+              view: the page at{" "}
+              <C>https://extensilica.com/try/&lt;id&gt;</C> comes down, even
+              though the owner cannot delete it. Complete deletion of package
+              artifacts is reserved for confirmed illegal content or a court order.
             </li>
             <li>
               <Strong>Restore</Strong> content if a valid counter-notice is received
@@ -110,7 +116,9 @@ export default function DmcaPage() {
             <li>
               A statement that you consent to the jurisdiction of the federal court in
               your district, and that you will accept service of process from the
-              original complainant.
+              original complainant. [Counsel review: this sentence is the DMCA
+              counter-notice form. The Terms choose Brazilian law and the courts of
+              São Paulo. Confirm how the two sit together.]
             </li>
             <li>Your physical or electronic signature.</li>
           </Ul>

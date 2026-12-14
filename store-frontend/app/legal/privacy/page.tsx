@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       subtitle="We collect the minimum amount of data necessary to operate the registry. We do not sell your data, serve advertising, or use third-party analytics."
-      updated="May 9, 2026"
+      updated="December 14, 2026"
       current="/legal/privacy"
     >
       <div className="space-y-10">
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
               and area, and the checks that passed. That record is public on the
               extension page.
             </li>
-            <li>The <C>.xsil</C> archive file, stored in blob storage.</li>
+            <li>The <C>.xsil</C> archive file, stored on the server disk.</li>
             <li>
               SHA-256 checksums of the archive and its non-manifest payload
               (computed client-side by the CLI and verified on the server).
@@ -80,27 +80,50 @@ export default function PrivacyPage() {
             </li>
           </Ul>
 
-          <p className="pt-2"><Strong>1.3  Download events</Strong></p>
+          <p className="pt-2"><Strong>1.3  Experiments</Strong></p>
           <p>
-            When a <C>.xsil</C> file is downloaded we record a{" "}
-            <Strong>daily bucket</Strong>: package ID, version ID, date, and
-            download count. No user identity, IP address, or user-agent string is
-            stored in this bucket. The public site does not show a download counter.
+            An experiment is tied to the signed-in account. What we keep depends
+            on whether the run is public or private.
+          </p>
+          <Ul>
+            <li>
+              <Strong>Public.</Strong> We keep the C, the inputs, the results,
+              the tool versions, and the account. There is no automatic expiry.
+              The owner cannot delete a public experiment. ExtenSilica may
+              withdraw it under the Terms.
+            </li>
+            <li>
+              <Strong>Private.</Strong> When the run ends we delete the C, the
+              binaries, and the container. We keep the numbers, the tool
+              versions, a hash of the source, and the account, for the life of
+              the service.
+            </li>
+            <li>
+              <Strong>Usage.</Strong> For each account we append a row with the
+              extension, the queue (experiment or build), and the seconds used.
+              That row is kept for the life of the service. There is no
+              automatic purge.
+            </li>
+          </Ul>
+          <p>
+            No experiment code is used to train an AI model without a separate
+            authorization.
           </p>
 
-          <p className="pt-2"><Strong>1.4  Server access logs</Strong></p>
+          <p className="pt-2"><Strong>1.4  Download events</Strong></p>
+          <p>
+            When a <C>.xsil</C> file is downloaded we still record a{" "}
+            <Strong>daily bucket</Strong>: package, version, date, and count.
+            No user identity, IP address, or user-agent string is stored in
+            this bucket. The site does not display that count.
+          </p>
+
+          <p className="pt-2"><Strong>1.5  Server access logs</Strong></p>
           <p>
             Our web servers produce standard HTTP access logs that include IP address,
             requested URL, HTTP method, response code, and timestamp. These logs are
             used for security investigation and service diagnostics and are purged
             after <Strong>30 days</Strong>.
-          </p>
-
-          <p className="pt-2"><Strong>1.5  Reviews</Strong></p>
-          <p>
-            When you submit a package review we store your user ID, the package ID,
-            your rating (1–5), and your optional comment. Reviews are public and
-            attributed to your username.
           </p>
 
           <p className="pt-2"><Strong>1.6  Organizations</Strong></p>
@@ -117,19 +140,7 @@ export default function PrivacyPage() {
             organization in the registry index.
           </p>
 
-          <p className="pt-2"><Strong>1.7  Wizard generation</Strong></p>
-          <p>
-            The Extension Wizard (<C>POST /wizard/generate</C> and{" "}
-            <C>xsil new</C>) builds a <C>.xsil</C> skeleton on demand. The web
-            endpoint does not persist your wizard input; the request body is used
-            in-memory to assemble the archive that is streamed back to your
-            browser, then discarded. Standard server access logs (see 1.4) record
-            the request URL, status, and timestamp without the body. The CLI
-            variant runs entirely on your machine — no input or output leaves
-            your host.
-          </p>
-
-          <p className="pt-2"><Strong>1.8  Ownership requests</Strong></p>
+          <p className="pt-2"><Strong>1.7  Ownership requests</Strong></p>
           <p>
             When you file a <Strong>Request authorship</Strong> for a package we
             store: the requesting user ID, the target package ID, the free-text
@@ -159,8 +170,14 @@ export default function PrivacyPage() {
               publicly available through the registry website and API.
             </li>
             <li>
-              <Strong>Download event data</Strong> is aggregated to display download
-              counts on package pages. It is not used for user profiling or advertising.
+              <Strong>Download event data</Strong> is an aggregate count of
+              archive downloads. The site does not display that count. It is not
+              used for profiling or advertising.
+            </li>
+            <li>
+              <Strong>Experiment data</Strong> is used to run the measurement,
+              to show a public experiment, and to count usage per account. It is
+              not used to train an AI model without a separate authorization.
             </li>
             <li>
               <Strong>Server access logs</Strong> are used to investigate abuse,
@@ -182,10 +199,14 @@ export default function PrivacyPage() {
           <Ul>
             <li>Your username and optional bio / avatar.</li>
             <li>
-              All packages you have published, including their full version history,
-              metadata, download counts, and README content.
+              All packages you have published, including their full version
+              history, metadata, and README content. Download counts are not
+              shown.
             </li>
-            <li>Reviews you have written, attributed to your username.</li>
+            <li>
+              A public experiment you ran: the C, the inputs, the results, the
+              tool versions, and the account. A private experiment is not public.
+            </li>
             <li>
               Ownership transfers resulting from approved authorship requests
               (the fact that user <em>X</em> is now the owner of package{" "}
@@ -212,8 +233,8 @@ export default function PrivacyPage() {
               are transmitted over HTTPS only.
             </li>
             <li>
-              Package archive checksums are verified by the server on upload and by
-              the CLI on install and run. Tampered or corrupted files are rejected.
+              The server checks the archive hash when a package is published and
+              when the gate runs. A file that does not match is rejected.
             </li>
             <li>
               Access to production infrastructure is limited to authorized
@@ -246,8 +267,25 @@ export default function PrivacyPage() {
               <Strong>Server access logs</Strong> are automatically purged after 30 days.
             </li>
             <li>
-              <Strong>Download event buckets</Strong> are retained indefinitely as
-              aggregate counters (no personal data is stored in them).
+              <Strong>A public experiment</Strong> (C, inputs, results, tool
+              versions, and the account) is kept for the life of the service.
+              There is no automatic expiry. The owner cannot delete it.
+              ExtenSilica may withdraw it under the Terms.
+            </li>
+            <li>
+              <Strong>A private experiment</Strong> loses the C, the binaries,
+              and the container when the run ends. The numbers, the tool
+              versions, the hash, and the account are kept for the life of the
+              service.
+            </li>
+            <li>
+              <Strong>Usage rows</Strong> (account, extension, queue, seconds)
+              are kept for the life of the service. There is no automatic purge.
+            </li>
+            <li>
+              <Strong>Download event buckets</Strong> are retained indefinitely
+              as aggregate counters. No personal data is stored in them, and the
+              site does not display the count.
             </li>
             <li>
               <Strong>Ownership request records</Strong> (reason, evidence URLs,
@@ -275,43 +313,79 @@ export default function PrivacyPage() {
 
         <Section id="third-parties" title="7. Third-Party Services">
           <p>
-            <Strong>File storage.</Strong> <C>.xsil</C> archive files are stored in
-            an S3-compatible object store. The storage provider processes file upload
-            and download requests. We do not share personal account data with the
-            storage provider; it receives only the file bytes and associated path.
+            <Strong>Cloudflare</Strong> proxies the site and the API and serves
+            the CDN. It sees IP addresses and the requests.
           </p>
           <p>
-            Beyond file storage, we do not integrate any external services that
-            receive personal data. The registry is self-hosted.
+            <Strong>GitHub</Strong> and <Strong>Google</Strong> are the OAuth
+            login providers. Both are active. Each receives the login that you
+            start with that provider.
+          </p>
+          <p>
+            <Strong>Hostinger</Strong> hosts the server. Package archives and
+            experiment files are stored on that server&rsquo;s disk. Hostinger
+            sees the traffic that reaches the machine.
           </p>
         </Section>
 
         <Section id="rights" title="8. Your Rights">
           <p>
-            Depending on your jurisdiction you may have the right to:
+            The controller is ExtenSilica, São Paulo, Brazil. [Counsel review:
+            state the legal name of the company and the CNPJ. Neither is on
+            file.]
+          </p>
+          <p>
+            The encarregado can be reached at{" "}
+            <a href={`mailto:${LEGAL_EMAIL}`} className="text-primary underline">
+              {LEGAL_EMAIL}
+            </a>
+            . [Counsel review: name the encarregado.]
+          </p>
+          <p>
+            Under the Lei Geral de Proteção de Dados (Lei nº 13.709/2018) you
+            may ask us to:
           </p>
           <Ul>
             <li>
-              <Strong>Access</Strong> the personal data we hold about you.
+              <Strong>Confirm</Strong> that we process personal data about you,
+              and <Strong>access</Strong> that data.
             </li>
             <li>
-              <Strong>Correct</Strong> inaccurate data (e.g., update your email or bio
-              in your account settings).
+              <Strong>Correct</Strong> incomplete, inaccurate, or outdated data.
             </li>
             <li>
-              <Strong>Delete</Strong> your account and the personal data associated
-              with it (email, password hash, API token, bio, avatar). Note that
-              published package artifacts and metadata cannot be deleted due to
-              immutability guarantees and dependency considerations.
+              <Strong>Anonymize, block, or delete</Strong> data that is
+              unnecessary, excessive, or processed out of compliance with the
+              LGPD.
             </li>
             <li>
-              <Strong>Withdraw consent</Strong> at any time by ceasing to use the
-              Service and requesting account deletion.
+              <Strong>Port</Strong> data you provided, where the LGPD requires it.
+            </li>
+            <li>
+              Be told which public and private entities we have shared your data
+              with.
+            </li>
+            <li>
+              Be told that you may refuse consent and what the consequences are,
+              and <Strong>revoke consent</Strong>.
+            </li>
+            <li>
+              Petition the Autoridade Nacional de Proteção de Dados.
             </li>
           </Ul>
           <p>
-            To exercise any of these rights, open an issue or contact us via the
-            project&rsquo;s{" "}
+            Closing an account removes the email, the password hash, and the API
+            token. Published package artifacts stay, because a published version
+            is immutable. The owner cannot delete a public experiment. No
+            experiment code is used to train an AI model without a separate
+            authorization.
+          </p>
+          <p>
+            To exercise any of these rights, write to{" "}
+            <a href={`mailto:${LEGAL_EMAIL}`} className="text-primary underline">
+              {LEGAL_EMAIL}
+            </a>
+            {" "}or contact us via the project&rsquo;s{" "}
             <a
               href="https://github.com/ExtenSilica/xsil"
               target="_blank"

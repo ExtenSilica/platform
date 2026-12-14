@@ -143,10 +143,12 @@ const GROUPS: FaqGroup[] = [
         q: "What are levels A, B and C?",
         a: (
           <>
-            Level A is a publication the server has checked and measured:
-            cycles, time and area on this SoC. The extensions listed today are
-            level A. Levels B and C are later checks. Nothing is listed at B or
-            C yet. A package that does not pass the gate is out.
+            Level A is a publication the server has checked and measured on the
+            NEORV32: cycles, time and area. The extensions listed today are
+            level A. Level B is that same check on other open cores: CV32E40P
+            and CHERIoT-Ibex. Level C is that check on Rocket with RoCC, Snitch,
+            and XuanTie. Nothing is listed at B or C yet. A package that does
+            not pass the gate is out.
           </>
         ),
       },

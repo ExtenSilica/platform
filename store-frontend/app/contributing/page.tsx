@@ -67,9 +67,11 @@ export default function ContributingPage() {
             A package that fails any of those steps is not listed.
           </p>
           <p>
-            What is listed today is level A: one measured publication, with
-            cycles, time and area. Levels B and C are later checks. Nothing is
-            listed at B or C yet. A package that does not pass is out.
+            What is listed today is level A: one measured publication on the
+            NEORV32, with cycles, time and area. Level B is that check on
+            CV32E40P and CHERIoT-Ibex. Level C is that check on Rocket with RoCC,
+            Snitch, and XuanTie. Nothing is listed at B or C yet. A package that
+            does not pass is out.
           </p>
         </InfoSection>
 

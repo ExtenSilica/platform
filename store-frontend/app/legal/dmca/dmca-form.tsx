@@ -101,12 +101,12 @@ export default function DmcaForm() {
       <fieldset className="space-y-4">
         <legend className="text-sm font-semibold text-foreground">Infringing content</legend>
         <div className="space-y-1.5">
-          <Label htmlFor="packageSlug">Package name <span className="text-destructive">*</span></Label>
-          <Input id="packageSlug" placeholder="e.g. xphasor or @org/pkgname" value={fields.packageSlug} onChange={set("packageSlug")} required />
+          <Label htmlFor="packageSlug">Package name or experiment id <span className="text-destructive">*</span></Label>
+          <Input id="packageSlug" placeholder="e.g. xphasor, @org/pkgname, or the id from /try/<id>" value={fields.packageSlug} onChange={set("packageSlug")} required />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="infringingUrl">URL of infringing content <span className="text-destructive">*</span></Label>
-          <Input id="infringingUrl" type="url" placeholder="https://extensilica.com/package/…" value={fields.infringingUrl} onChange={set("infringingUrl")} required />
+          <Label htmlFor="infringingUrl">URL of the package or public experiment <span className="text-destructive">*</span></Label>
+          <Input id="infringingUrl" type="url" placeholder="https://extensilica.com/package/… or https://extensilica.com/try/<id>" value={fields.infringingUrl} onChange={set("infringingUrl")} required />
         </div>
       </fieldset>
 
@@ -144,7 +144,7 @@ export default function DmcaForm() {
         <Textarea
           id="infringementDescription"
           rows={4}
-          placeholder="Explain clearly how the identified package infringes your rights."
+          placeholder="Explain clearly how the identified package or public experiment infringes your rights."
           value={fields.infringementDescription}
           onChange={set("infringementDescription")}
           required

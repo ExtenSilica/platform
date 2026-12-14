@@ -13,7 +13,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       subtitle="Please read these terms carefully before using the ExtenSilica registry."
-      updated="May 9, 2026"
+      updated="December 14, 2026"
       current="/legal/terms"
     >
       <div className="space-y-10">
@@ -55,18 +55,17 @@ export default function TermsPage() {
         <Section id="stewardship" title="3. Stewardship and technical coordination">
           <p>
             ExtenSilica operates the Service as interim technical steward of the
-            public registry and <C>.xsil</C> format. We coordinate open technical work
-            (publication, ownership claims, implementation requests, verification) and
-            publish adoption metrics. We do <Strong>not</Strong> hold user funds, process
-            payments, set prices, or broker contracts on the Service.
+            public registry and <C>.xsil</C> format. We coordinate publication,
+            ownership claims, and the server gate, and we publish adoption metrics.
+            We do <Strong>not</Strong> hold user funds, process payments, set prices,
+            or broker contracts on the Service.
           </p>
           <p>
-            Optional funding-contact fields on implementation requests are pointers to
-            off-platform arrangements only. See{" "}
+            See{" "}
             <a href="/contributing" className="text-primary underline">
               Contributing
             </a>{" "}
-            on this site for more detail.
+            on this site for how a package is written and published.
           </p>
         </Section>
 
@@ -143,14 +142,40 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="content" title="7. Published Content and Package Author Responsibility">
+        <Section id="experiments" title="7. Experiments">
+          <p>
+            A signed-in account can run its own C against a listed extension. The
+            server builds and runs that C, together with the extension RTL, in an
+            isolated area. The C and the inputs are each at most 64 KiB. An account
+            may submit at most 20 runs an hour. A run stops at 600 seconds.
+          </p>
+          <p>
+            <Strong>Public experiment.</Strong> You keep the copyright in the C.
+            You grant ExtenSilica, and every other account, a license to store,
+            display, and run that C and those inputs again. A public experiment
+            is permanent. The owner cannot delete it.
+          </p>
+          <p>
+            <Strong>Private experiment.</Strong> When the run ends, the server
+            deletes the C, the binaries, and the container. What remains is the
+            numbers, the tool versions, a hash of the source, and the account.
+          </p>
+          <p>
+            You must not try to escape the isolation, attack the server, or use
+            the processing for a purpose other than measuring the extension. No
+            experiment code is used to train an AI model without a separate
+            authorization.
+          </p>
+        </Section>
+
+        <Section id="content" title="8. Published Content and Package Author Responsibility">
           <p>
             <Strong>License grant.</Strong> By publishing a package you grant
             ExtenSilica and its users a worldwide, royalty-free, non-exclusive
             license to store, distribute, display, and access the package under
             the license you declare in the package manifest. This license is
-            necessary to operate the registry. (See Section 4 above for our
-            ownership / authorship rules.)
+            necessary to operate the registry. (See Section 5 for ownership
+            and authorship.)
           </p>
           <p>
             <Strong>Authors are responsible for their content.</Strong> By publishing a
@@ -175,23 +200,20 @@ export default function TermsPage() {
               deceptive, or that violates applicable law.
             </li>
             <li>
-              Any executable artifacts included in the package (simulation binaries,
-              scripts, FPGA bitstreams) perform only the functions described in the
-              package documentation.
+              The RTL does not try to escape the isolated area in which the server
+              builds and runs the RTL and the C.
             </li>
           </Ul>
           <p>
-            <Strong>Executable artifacts.</Strong> Because <C>.xsil</C> packages may
-            contain executable code (simulation entry points, test scripts, RISC-V
-            binaries), users who install and run packages do so at their own risk. We
-            strongly recommend reviewing package source and checksums before executing
-            content from unknown authors. ExtenSilica verifies archive integrity via
-            SHA-256 checksums but does not perform behavioral analysis of package
-            contents.
+            <Strong>How a package runs.</Strong> The server builds and runs the RTL
+            and the C in an isolated area. The author warrants that the RTL does not
+            try to escape that area. ExtenSilica checks the archive hash. That check
+            is not a behavioral analysis of the RTL, and it is not a warranty that
+            the RTL is safe.
           </p>
         </Section>
 
-        <Section id="intellectual-property" title="8. Intellectual Property of the Service">
+        <Section id="intellectual-property" title="9. Intellectual Property of the Service">
           <p>
             The ExtenSilica website, registry infrastructure, and <C>xsil</C> CLI are
             open-source software. The name &ldquo;ExtenSilica&rdquo; and associated
@@ -201,7 +223,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="prohibited" title="9. Prohibited Conduct">
+        <Section id="prohibited" title="10. Prohibited Conduct">
           <p>You may not use the Service to:</p>
           <Ul>
             <li>
@@ -244,24 +266,35 @@ export default function TermsPage() {
           </Ul>
         </Section>
 
-        <Section id="moderation" title="10. Content Moderation and Removal">
+        <Section id="moderation" title="11. Content Moderation and Removal">
           <p>
             ExtenSilica reserves the right — but not the obligation — to review,
             moderate, and remove content that violates these Terms or that we
             determine in our sole discretion to be harmful, unlawful, or abusive.
           </p>
           <p>
-            <Strong>Takedown requests.</Strong> If you believe a package infringes
-            your intellectual property rights, please use our formal{" "}
+            <Strong>Withdrawal.</Strong> ExtenSilica may withdraw a public
+            experiment or a package on a legal order, a copyright request, or
+            illegal content. That withdrawal does not depend on the owner being
+            able to delete the item. The owner of a public experiment cannot
+            delete it.
+          </p>
+          <p>
+            <Strong>Takedown requests.</Strong> If you believe a package or a
+            public experiment infringes your intellectual property rights, please
+            use our formal{" "}
             <a href="/legal/dmca" className="text-primary underline">
               DMCA / Takedown Request
             </a>
             {" "}page. You will be asked to provide:
           </p>
           <Ul>
-            <li>The package name and version(s) at issue.</li>
+            <li>
+              The package name and version, or the URL of the public experiment
+              (<C>https://extensilica.com/try/&lt;id&gt;</C>).
+            </li>
             <li>A description and URL of your original work.</li>
-            <li>An explanation of how the package infringes your rights.</li>
+            <li>An explanation of how the package or the experiment infringes your rights.</li>
             <li>Your contact information and electronic signature.</li>
           </Ul>
           <p>
@@ -285,7 +318,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="immutability" title="11. Version Immutability">
+        <Section id="immutability" title="12. Version Immutability">
           <p>
             Once a package version is successfully published it cannot be overwritten.
             You may publish a new version to supersede an older one, or yank a version
@@ -295,7 +328,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="termination" title="12. Account Suspension and Termination">
+        <Section id="termination" title="13. Account Suspension and Termination">
           <p>
             We reserve the right to suspend or terminate accounts that violate these
             Terms, engage in abusive behavior, or that have been inactive for an
@@ -312,7 +345,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="disclaimer" title="13. Disclaimer of Warranties">
+        <Section id="disclaimer" title="14. Disclaimer of Warranties">
           <p>
             The Service is provided <Strong>&ldquo;as is&rdquo;</Strong> and{" "}
             <Strong>&ldquo;as available&rdquo;</Strong> without warranty of any kind,
@@ -333,7 +366,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="liability" title="14. Limitation of Liability">
+        <Section id="liability" title="15. Limitation of Liability">
           <p>
             To the maximum extent permitted by applicable law, ExtenSilica and its
             contributors, maintainers, and operators shall not be liable for any
@@ -352,7 +385,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="indemnification" title="15. Indemnification">
+        <Section id="indemnification" title="16. Indemnification">
           <p>
             You agree to indemnify, defend, and hold harmless ExtenSilica and its
             contributors from and against any claims, damages, obligations, losses,
@@ -362,7 +395,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="changes" title="16. Changes to These Terms">
+        <Section id="changes" title="17. Changes to These Terms">
           <p>
             We may update these Terms from time to time. When we make material changes
             we will update the &ldquo;Last updated&rdquo; date at the top of this page
@@ -372,16 +405,19 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section id="governing-law" title="17. Governing Law">
+        <Section id="governing-law" title="18. Governing Law">
           <p>
-            These Terms shall be governed by and construed in accordance with
-            applicable law. Any disputes arising under these Terms shall be resolved
-            through good-faith negotiation, and if necessary, through binding
-            arbitration or the courts of competent jurisdiction.
+            These Terms are governed by the laws of the Federative Republic of
+            Brazil. Disputes are brought in the courts of the city of São Paulo,
+            State of São Paulo.
+          </p>
+          <p>
+            [Counsel review: confirm this choice of law and this forum before
+            publication.]
           </p>
         </Section>
 
-        <Section id="contact" title="18. Contact">
+        <Section id="contact" title="19. Contact">
           <p>
             Questions, abuse reports, and takedown requests can be sent to{" "}
             <a
