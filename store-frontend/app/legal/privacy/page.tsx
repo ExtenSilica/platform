@@ -156,6 +156,16 @@ export default function PrivacyPage() {
             reason, evidence URLs, and decision notes are not.
           </p>
 
+          <p className="pt-2"><Strong>1.8  Country of affiliation</Strong></p>
+          <p>
+            An author may declare a country of affiliation for each author in
+            the package manifest. The field is optional. It is an ISO 3166-1
+            alpha-2 code, for example <C>BR</C>. It is the country where the
+            work was done. The author declares it. We do not infer it from an
+            IP address, an email address, or the account. When an author
+            declares it, it is public.
+          </p>
+
         </Section>
 
         <Section id="use" title="2. How We Use Your Data">
@@ -206,6 +216,10 @@ export default function PrivacyPage() {
             <li>
               A public experiment you ran: the C, the inputs, the results, the
               tool versions, and the account. A private experiment is not public.
+            </li>
+            <li>
+              A country of affiliation an author declared on a package. The
+              field is optional. We do not infer it.
             </li>
             <li>
               Ownership transfers resulting from approved authorship requests

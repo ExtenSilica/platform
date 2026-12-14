@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountryFlags } from "@/components/country-flags";
 import type { ExtensionOffer } from "@/lib/extension-offer";
 
 function Badge({ children }: { children: React.ReactNode }) {
@@ -66,10 +67,11 @@ export function OfferBody({
         {offer.noFrequencyLoss && <Badge>No significant frequency loss</Badge>}
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{offer.reviewsLabel}</p>
-      <p className="mt-1 text-sm">
+      <p className="mt-1 flex items-center gap-2 text-sm">
         <Link href={authorHref} className="font-medium hover:underline">
           {offer.author}
         </Link>
+        <CountryFlags codes={offer.countries} />
       </p>
       <Link
         href={`/try?extension=${encodeURIComponent(offer.slug)}`}

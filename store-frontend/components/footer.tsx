@@ -53,6 +53,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/countries" className="text-muted-foreground transition-colors hover:text-riscv-accent">
+                  Countries
+                </Link>
+              </li>
+              <li>
                 <Link href="/legal/dmca" className="text-muted-foreground transition-colors hover:text-riscv-accent">
                   DMCA / Takedown
                 </Link>

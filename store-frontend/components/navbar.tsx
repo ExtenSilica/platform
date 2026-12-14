@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 const PRIMARY_NAV: Array<{ href: string; label: string; icon?: boolean }> = [
   { href: "/search", label: "Registry" },
+  { href: "/countries", label: "Countries" },
   { href: "/try", label: "Try" },
   { href: "/about", label: "About" },
   { href: "/founder", label: "Founder" },

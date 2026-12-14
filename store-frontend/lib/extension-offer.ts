@@ -1,4 +1,5 @@
 import { loadPublications, type Publication } from "@/components/checked-on-server";
+import { uniqueCountries } from "@/lib/countries";
 
 export type CatalogEntry = {
   line: string;
@@ -7,6 +8,11 @@ export type CatalogEntry = {
   paperDoi?: string;
   /** Share of the core in the paper's real-time setting. Not an estimate. */
   usage?: { before: string; after: string; note?: string };
+  /**
+   * Affiliation the authors declared (ISO 3166-1 alpha-2).
+   * Not inferred from an address, an email, or the account.
+   */
+  countries?: readonly string[];
 };
 
 export const CATALOG: Record<string, CatalogEntry> = {
@@ -16,6 +22,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
     core: "NEORV32",
     paperDoi: "10.5281/zenodo.25168373",
     usage: { before: "12.9%", after: "2.7%" },
+    countries: ["BR"],
   },
   xphasorh: {
     line: "Transformer protection · relays",
@@ -23,6 +30,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
     core: "NEORV32",
     paperDoi: "10.5281/zenodo.25169453",
     usage: { before: "16.1%", after: "4.4%" },
+    countries: ["BR"],
   },
   xsatlink: {
     line: "Satellite telemetry · frame sync",
@@ -34,12 +42,14 @@ export const CATALOG: Record<string, CatalogEntry> = {
       after: "18.6%",
       note: "In software it does not keep real time.",
     },
+    countries: ["BR"],
   },
   xcrcind: {
     line: "Industrial CRC · Modbus",
     area: "Protocols",
     core: "NEORV32",
     paperDoi: "10.5281/zenodo.25169518",
+    countries: ["BR"],
   },
 };
 
@@ -65,6 +75,8 @@ export type ExtensionOffer = {
   medianGain: number | null;
   reviewsLabel: string;
   author: string;
+  /** Distinct declared affiliations, in declaration order. */
+  countries: string[];
   usage: CatalogEntry["usage"] | null;
   timeBars: { label: string; ref: number; acc: number }[];
   areaBars: { label: string; without: number; with: number }[];
@@ -139,6 +151,7 @@ export function offerFromPublication(publication: Publication): ExtensionOffer |
     medianGain: null,
     reviewsLabel: "Be the first",
     author: publication.author || "ExtenSilica",
+    countries: uniqueCountries(catalog?.countries),
     usage: catalog?.usage ?? null,
     timeBars,
     areaBars: [

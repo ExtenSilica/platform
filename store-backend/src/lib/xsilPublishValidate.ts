@@ -235,6 +235,13 @@ function effectiveDeclaredPayloadHash(m: ManifestJson): string {
   return stripSha256Prefix(m.payloadHash ?? '');
 }
 
+function stripManifestComments(content: string): string {
+  return content
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('//'))
+    .join('\n');
+}
+
 function readManifest(packageRoot: string): ManifestJson {
   const mp = path.join(packageRoot, 'manifest.json');
   if (!fs.existsSync(mp)) {
@@ -247,7 +254,7 @@ function readManifest(packageRoot: string): ManifestJson {
     throw new XsilValidationError('Could not read manifest.json.');
   }
   try {
-    return JSON.parse(raw) as ManifestJson;
+    return JSON.parse(stripManifestComments(raw)) as ManifestJson;
   } catch {
     throw new XsilValidationError('manifest.json is not valid JSON.');
   }

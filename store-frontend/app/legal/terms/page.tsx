@@ -211,6 +211,13 @@ export default function TermsPage() {
             is not a behavioral analysis of the RTL, and it is not a warranty that
             the RTL is safe.
           </p>
+          <p>
+            <Strong>Country of affiliation.</Strong> An author may declare a
+            country of affiliation for each author, as an ISO 3166-1 alpha-2
+            code. The field is optional. The author declares it. It is public.
+            ExtenSilica does not infer it from an IP address, an email address,
+            or the account.
+          </p>
         </Section>
 
         <Section id="intellectual-property" title="9. Intellectual Property of the Service">
