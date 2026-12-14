@@ -411,10 +411,6 @@ export default function TermsPage() {
             Brazil. Disputes are brought in the courts of the city of São Paulo,
             State of São Paulo.
           </p>
-          <p>
-            [Counsel review: confirm this choice of law and this forum before
-            publication.]
-          </p>
         </Section>
 
         <Section id="contact" title="19. Contact">

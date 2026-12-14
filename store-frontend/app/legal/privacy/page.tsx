@@ -330,16 +330,15 @@ export default function PrivacyPage() {
 
         <Section id="rights" title="8. Your Rights">
           <p>
-            The controller is ExtenSilica, São Paulo, Brazil. [Counsel review:
-            state the legal name of the company and the CNPJ. Neither is on
-            file.]
+            The controller is Felipe Thomaz Pedroni, a natural person (pessoa
+            física), São Paulo, Brazil.
           </p>
           <p>
-            The encarregado can be reached at{" "}
+            The encarregado is Felipe Thomaz Pedroni,{" "}
             <a href={`mailto:${LEGAL_EMAIL}`} className="text-primary underline">
               {LEGAL_EMAIL}
             </a>
-            . [Counsel review: name the encarregado.]
+            .
           </p>
           <p>
             Under the Lei Geral de Proteção de Dados (Lei nº 13.709/2018) you

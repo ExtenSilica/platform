@@ -24,9 +24,7 @@ export default function DmcaPage() {
             ExtenSilica respects intellectual property rights and responds to
             notices under the Digital Millennium Copyright Act (<Strong>DMCA</Strong>)
             and under the Marco Civil da Internet (Lei nº 12.965/2014). We will
-            respond promptly to a valid takedown request. [Counsel review: confirm
-            how the DMCA notice and Lei nº 12.965/2014 sit together before
-            publication.]
+            respond promptly to a valid takedown request.
           </p>
           <p>
             Before submitting, please confirm that:
@@ -116,9 +114,7 @@ export default function DmcaPage() {
             <li>
               A statement that you consent to the jurisdiction of the federal court in
               your district, and that you will accept service of process from the
-              original complainant. [Counsel review: this sentence is the DMCA
-              counter-notice form. The Terms choose Brazilian law and the courts of
-              São Paulo. Confirm how the two sit together.]
+              original complainant.
             </li>
             <li>Your physical or electronic signature.</li>
           </Ul>
