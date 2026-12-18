@@ -47,13 +47,29 @@ export function OfferBody({
       {offer.sideGainLabel && (
         <p className="mt-1 text-sm text-muted-foreground">{offer.sideGainLabel}</p>
       )}
+      {offer.cyclesLabel && (
+        <p className="mt-1 text-sm tabular-nums text-muted-foreground">{offer.cyclesLabel}</p>
+      )}
       <p className={page ? "mt-2 text-xl font-semibold tabular-nums" : "mt-1 text-base font-semibold tabular-nums"}>
         {offer.areaLabel}
       </p>
+      {offer.fmaxLabel && (
+        <p className="mt-1 text-sm tabular-nums">Fmax {offer.fmaxLabel}</p>
+      )}
       <p className="mt-1 text-sm text-muted-foreground">{offer.tryLabel}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Badge>Measured on the server</Badge>
         {offer.openRtl && offer.license && <Badge>Open RTL · {offer.license}</Badge>}
+        {offer.softwareDoi && (
+          <a
+            href={`https://doi.org/${offer.softwareDoi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground/80 hover:border-riscv-accent/40"
+          >
+            Software · DOI
+          </a>
+        )}
         {offer.paperDoi && (
           <a
             href={`https://doi.org/${offer.paperDoi}`}
@@ -64,8 +80,25 @@ export function OfferBody({
             Paper · DOI
           </a>
         )}
+        {offer.lossLabel && <Badge>{offer.lossLabel}</Badge>}
         {offer.noFrequencyLoss && <Badge>No significant frequency loss</Badge>}
       </div>
+      {offer.shares && (
+        <div className="mt-3 text-sm">
+          <p className="text-muted-foreground">Share of the core, extrapolated from a 64×46 frame.</p>
+          <table className="mt-1 w-full tabular-nums">
+            <tbody>
+              {offer.shares.map((row) => (
+                <tr key={row.label}>
+                  <td className="py-0.5 pr-3 text-muted-foreground">{row.label}</td>
+                  <td className="py-0.5 pr-3">{row.before}</td>
+                  <td className="py-0.5">{row.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <p className="mt-3 text-sm text-muted-foreground">{offer.reviewsLabel}</p>
       <p className="mt-1 flex items-center gap-2 text-sm">
         <Link href={authorHref} className="font-medium hover:underline">
@@ -117,7 +150,30 @@ export function ExtensionStory({
 }) {
   return (
     <div className="container max-w-6xl space-y-8 px-4 py-8">
-      {offer.usage && (
+      {offer.shares && (
+        <div id="use" className="space-y-2 text-sm">
+          <p>Share of the core. Extrapolated from a 64×46 frame.</p>
+          <table className="w-full max-w-md tabular-nums">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="py-1 pr-3 font-medium">Frame</th>
+                <th className="py-1 pr-3 font-medium">Without</th>
+                <th className="py-1 font-medium">With</th>
+              </tr>
+            </thead>
+            <tbody>
+              {offer.shares.map((row) => (
+                <tr key={row.label}>
+                  <td className="py-1 pr-3">{row.label}</td>
+                  <td className="py-1 pr-3">{row.before}</td>
+                  <td className="py-1">{row.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {offer.usage && !offer.shares && (
         <p id="use" className="text-base">
           <span className="font-semibold tabular-nums">{offer.usage.before}</span>
           {" → "}

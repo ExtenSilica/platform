@@ -26,14 +26,15 @@ export type Publication = {
   checked?: string[];
 };
 
-function describeReading(reading: Reading): string {
+function describeReading(reading: Reading, net: boolean): string {
   const ratio = reading.time_us.acc > 0 ? reading.time_us.ref / reading.time_us.acc : 0;
   const gain = (Math.round(ratio * 10) / 10).toFixed(1);
-  const refCycles = reading.cycles.ref.toLocaleString("en-US");
-  const accCycles = reading.cycles.acc.toLocaleString("en-US");
+  const refCycles = (net ? reading.cycles.ref - reading.cycles.calib_ref : reading.cycles.ref).toLocaleString("en-US");
+  const accCycles = (net ? reading.cycles.acc - reading.cycles.calib_acc : reading.cycles.acc).toLocaleString("en-US");
   const refUs = reading.time_us.ref.toLocaleString("en-US");
   const accUs = reading.time_us.acc.toLocaleString("en-US");
-  const numbers = `The reference takes ${refCycles} cycles and ${refUs} µs. The extension takes ${accCycles} cycles and ${accUs} µs, ${gain}× faster.`;
+  const empty = net ? ` The empty call is ${reading.cycles.calib_ref} cycles.` : "";
+  const numbers = `The reference takes ${refCycles} cycles and ${refUs} µs. The extension takes ${accCycles} cycles and ${accUs} µs, ${gain}× faster.${empty}`;
   if (reading.name === "zbb_both") {
     return `With Zbb on both sides, the reference takes ${refCycles} cycles and ${refUs} µs. The extension takes ${accCycles} cycles and ${accUs} µs, ${gain}× faster. The reference time uses the Fmax of the Zbb core without the extension.`;
   }
@@ -126,15 +127,20 @@ export async function CheckedOnServer({ slug }: { slug: string }) {
                   const extF = (item.synthesis!.zbbboth ?? item.synthesis!.ext).fmax_mhz;
                   const gap = Math.abs(extF.median - baseF.median);
                   const span = Math.max(baseF.max - baseF.min, extF.max - extF.min);
-                  return gap <= span
-                    ? "No significant frequency loss: the median Fmax gap is inside the wider seed span. The flow does not separate a critical-path move from placement noise."
-                    : "The median Fmax gap is outside the seed span.";
+                  if (gap <= span) {
+                    return "No significant frequency loss: the median Fmax gap is inside the wider seed span. The flow does not separate a critical-path move from placement noise.";
+                  }
+                  if (extF.median < baseF.median) {
+                    const loss = Math.round(((baseF.median - extF.median) / baseF.median) * 100);
+                    return `Frequency loss of ${loss}%: median Fmax goes from ${baseF.median.toFixed(2)} MHz to ${extF.median.toFixed(2)} MHz (${extF.min.toFixed(2)}–${extF.max.toFixed(2)}). The gap is outside the wider seed span.`;
+                  }
+                  return "The median Fmax gap is outside the seed span.";
                 })()}
               </p>
             )}
             {item.readings?.map((reading) => (
               <p key={reading.name} className="mb-2">
-                {describeReading(reading)}
+                {describeReading(reading, item.extension === "xtopo")}
               </p>
             ))}
             {item.encoding_warnings && item.encoding_warnings.length > 0 && (

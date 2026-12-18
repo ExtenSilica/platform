@@ -3,11 +3,19 @@ import { uniqueCountries } from "@/lib/countries";
 
 export type CatalogEntry = {
   line: string;
-  area: "Energy" | "Communication" | "Protocols";
+  area: "Energy" | "Communication" | "Protocols" | "Imaging";
   core: string;
   paperDoi?: string;
+  softwareDoi?: string;
   /** Share of the core in the paper's real-time setting. Not an estimate. */
   usage?: { before: string; after: string; note?: string };
+  /**
+   * 512² and 1024² shares are a linear scale of one measured frame.
+   * Those frames were not executed.
+   */
+  extrapolated?: { width: number; height: number };
+  /** Show cycles with the empty call removed. The stored reading keeps both. */
+  reportNetCycles?: boolean;
   /**
    * Affiliation the authors declared (ISO 3166-1 alpha-2).
    * Not inferred from an address, an email, or the account.
@@ -51,9 +59,19 @@ export const CATALOG: Record<string, CatalogEntry> = {
     paperDoi: "10.5281/zenodo.25169518",
     countries: ["BR"],
   },
+  xtopo: {
+    line: "Binary images · topology",
+    area: "Imaging",
+    core: "NEORV32",
+    paperDoi: "10.5281/zenodo.25386013",
+    softwareDoi: "10.5281/zenodo.25222222",
+    countries: ["BR"],
+    extrapolated: { width: 64, height: 46 },
+    reportNetCycles: true,
+  },
 };
 
-export const APPLICATION_AREAS = ["Energy", "Communication", "Protocols"] as const;
+export const APPLICATION_AREAS = ["Energy", "Communication", "Protocols", "Imaging"] as const;
 
 export type ExtensionOffer = {
   slug: string;
@@ -66,10 +84,15 @@ export type ExtensionOffer = {
   sideGainLabel: string | null;
   lutDelta: number;
   areaLabel: string;
+  fmaxLabel: string | null;
+  lossLabel: string | null;
+  cyclesLabel: string | null;
+  shares: { label: string; before: string; after: string }[] | null;
   tryLabel: string;
   license: string | null;
   openRtl: boolean;
   paperDoi: string | null;
+  softwareDoi: string | null;
   noFrequencyLoss: boolean;
   experiments: number;
   medianGain: number | null;
@@ -84,6 +107,35 @@ export type ExtensionOffer = {
 
 function oneDecimal(ratio: number): string {
   return (Math.round(ratio * 10) / 10).toFixed(1);
+}
+
+function shareOfCore(netCycles: number, pixels: number, fps: number, mhz: number, harnessPixels: number): string {
+  const pct = (netCycles * (pixels / harnessPixels) * fps) / (mhz * 1e6) * 100;
+  return `${(Math.round(pct * 10) / 10).toFixed(1)}%`;
+}
+
+function extrapolatedShares(
+  catalog: CatalogEntry | undefined,
+  reading: { cycles: { ref: number; acc: number; calib_ref: number; calib_acc: number } },
+  baseMhz: number,
+  extMhz: number | null,
+): { label: string; before: string; after: string }[] | null {
+  if (!catalog?.extrapolated || extMhz == null || extMhz <= 0 || baseMhz <= 0) return null;
+  const harness = catalog.extrapolated.width * catalog.extrapolated.height;
+  const refNet = reading.cycles.ref - reading.cycles.calib_ref;
+  const accNet = reading.cycles.acc - reading.cycles.calib_acc;
+  const rows: { label: string; before: string; after: string }[] = [];
+  for (const side of [512, 1024]) {
+    for (const fps of [10, 30]) {
+      const pixels = side * side;
+      rows.push({
+        label: `${side}² at ${fps} fps`,
+        before: shareOfCore(refNet, pixels, fps, baseMhz, harness),
+        after: shareOfCore(accNet, pixels, fps, extMhz, harness),
+      });
+    }
+  }
+  return rows;
 }
 
 export function withinSeedRange(
@@ -115,6 +167,29 @@ export function offerFromPublication(publication: Publication): ExtensionOffer |
   const sign = lutDelta > 0 ? "+" : "";
   const extFmax = (publication.synthesis?.zbbboth ?? publication.synthesis?.ext)?.fmax_mhz;
   const noFrequencyLoss = extFmax ? withinSeedRange(base.fmax_mhz, extFmax) : false;
+  const frequencyLoss =
+    extFmax != null && !noFrequencyLoss && extFmax.median < base.fmax_mhz.median;
+  const signed = (value: number) => `${value > 0 ? "+" : ""}${value}`;
+  const areaLabel = frequencyLoss
+    ? `${signed(lutDelta)} LUT4, ${signed(areaSide.area.FF - base.area.FF)} FF, ${signed(areaSide.area.DP16KD - base.area.DP16KD)} EBR`
+    : `${sign}${lutDelta} LUT4 · ${sign}${pct}% of the core`;
+  const lossPct = frequencyLoss
+    ? Math.round(((base.fmax_mhz.median - extFmax.median) / base.fmax_mhz.median) * 100)
+    : null;
+  const fmaxLabel = frequencyLoss && extFmax
+    ? `${base.fmax_mhz.median.toFixed(2)} → ${extFmax.median.toFixed(2)} MHz (${extFmax.min.toFixed(2)}–${extFmax.max.toFixed(2)})`
+    : null;
+  const cyclesLabel = catalog?.reportNetCycles
+    ? `${(reading.cycles.ref - reading.cycles.calib_ref).toLocaleString("en-US")} → ${(reading.cycles.acc - reading.cycles.calib_acc).toLocaleString("en-US")} cycles · empty call ${reading.cycles.calib_ref}`
+    : null;
+  const shares = extrapolatedShares(catalog, reading, base.fmax_mhz.median, extFmax?.median ?? null);
+  const usage = shares
+    ? {
+        before: shares.find((row) => row.label === "512² at 30 fps")?.before ?? shares[0].before,
+        after: shares.find((row) => row.label === "512² at 30 fps")?.after ?? shares[0].after,
+        note: "Extrapolated from a 64×46 frame.",
+      }
+    : catalog?.usage ?? null;
 
   const timeBars = [
     {
@@ -141,18 +216,23 @@ export function offerFromPublication(publication: Publication): ExtensionOffer |
     gainLabel: `${oneDecimal(gain)}× faster`,
     sideGainLabel: sideGain != null ? `Zbb on both sides: ${oneDecimal(sideGain)}×` : null,
     lutDelta,
-    areaLabel: `${sign}${lutDelta} LUT4 · ${sign}${pct}% of the core`,
+    areaLabel,
+    fmaxLabel,
+    lossLabel: lossPct != null ? `${lossPct}% frequency loss` : null,
+    cyclesLabel,
+    shares,
     tryLabel: "Test on your code",
     license: publication.license ?? null,
     openRtl: publication.open_rtl === true,
     paperDoi: catalog?.paperDoi ?? null,
+    softwareDoi: catalog?.softwareDoi ?? null,
     noFrequencyLoss,
     experiments: 0,
     medianGain: null,
     reviewsLabel: "Be the first",
     author: publication.author || "ExtenSilica",
     countries: uniqueCountries(catalog?.countries),
-    usage: catalog?.usage ?? null,
+    usage,
     timeBars,
     areaBars: [
       {
